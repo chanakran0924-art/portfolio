@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <title>b_forge UI preview</title>
+    <style>
+        html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; }
+        body { overflow: hidden; background: radial-gradient(ellipse at center, #38332c, #191817 75%); }
+        iframe { position: fixed; inset: 0; }
+    </style>
+</head>
+<body>
+    <iframe id="ui" src="index.html"></iframe>
+    <script>
+        const ui = document.getElementById('ui');
+        ui.addEventListener('load', () => ui.contentWindow.postMessage({
+            action: 'open',
+            text: {
+                bag: 'กระเป๋า',
+                recipes: 'สูตร',
+                recipeReady: 'ครบ',
+                search: 'ค้นหา',
+                bagHint: 'ลากเศษแร่ไปวางที่ถ้วย · ลากก้อนกลับมาที่กระเป๋าเพื่อเก็บคืน',
+                onCup: 'ในถ้วย %d/%d',
+                keys: 'ลากแร่ใส่ถ้วย แล้วลากถ้วยเข้าปากเตา · Esc คืนของ'
+            },
+            imagePath: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Cpath fill="%23c6a567" d="M32 5 56 19v27L32 59 8 46V19z"/%3E%3Cpath fill="%23ead59f" d="m32 11 17 10v19L32 50 15 40V21z"/%3C/svg%3E',
+            placeables: [
+                { key: 'gold', item: 'gold_nugget', label: 'เศษทอง', max: 15 },
+                { key: 'iron', item: 'iron_nugget', label: 'เศษเหล็ก', max: 25 },
+                { key: 'copper', item: 'copper_nugget', label: 'เศษทองแดง', max: 35 }
+            ],
+            recipes: [
+                { label: 'ทองคำแท่ง', result: 'goldbar', amount: 1, ore: { gold: 15 } },
+                { label: 'เหล็ก', result: 'iron', amount: 1, ore: { iron: 25 } },
+                { label: 'ทองแดง', result: 'copper', amount: 1, ore: { copper: 35 } }
+            ],
+            bag: [
+                { name: 'gold_nugget', label: 'เศษทอง', count: 20 },
+                { name: 'iron_nugget', label: 'เศษเหล็ก', count: 40 },
+                { name: 'copper_nugget', label: 'เศษทองแดง', count: 50 }
+            ],
+            pieces: []
+        }, '*'));
+    </script>
+</body>
+</html>

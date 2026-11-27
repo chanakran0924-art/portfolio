@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="hud">
+        <div class="status" id="status">
+            <div class="status-row">
+                <span class="status-dot" id="status-dot"></span>
+                <span class="status-label" id="status-label"></span>
+            </div>
+            <div class="status-zone" id="status-zone"></div>
+        </div>
+        <!-- บาดเจ็บหลังโดนหมอชุบ (b_medcall) -->
+        <div class="injury" id="injury">
+            <div class="injury-row">
+                <svg class="injury-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5z" fill="currentColor"/>
+                    <path d="M9.2 14.4a3 3 0 0 0 2.4 3.2" stroke="#f2e7ce" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".7"/>
+                </svg>
+                <span class="injury-label">บาดเจ็บ</span>
+                <span class="injury-time" id="injury-time"></span>
+            </div>
+            <div class="injury-bar"><i id="injury-bar"></i></div>
+        </div>
+        <!-- มีบาดแผลตามร่างกาย (b_wound) หายเมื่อหมอรักษาครบ -->
+        <div class="injury wound" id="wound">
+            <div class="injury-row">
+                <svg class="injury-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/>
+                </svg>
+                <span class="injury-label">มีบาดแผลตามร่างกาย</span>
+                <span class="injury-time" id="wound-info"></span>
+            </div>
+        </div>
+        <!-- เวลาจำคุกที่เหลือ (b_police) -->
+        <div class="injury jail" id="jail">
+            <div class="injury-row">
+                <svg class="injury-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 3h16v2H4zM4 19h16v2H4z" fill="currentColor"/>
+                    <path d="M7 5v14M12 5v14M17 5v14" stroke="currentColor" stroke-width="2" fill="none"/>
+                </svg>
+                <span class="injury-label">จำคุก</span>
+                <span class="injury-time" id="jail-time"></span>
+            </div>
+            <div class="injury-bar"><i id="jail-bar"></i></div>
+        </div>
+        <!-- บัฟหิวช้าลงจากเมนูนมแพะ (vorp_metabolism) -->
+        <div class="injury foodbuff" id="foodbuff">
+            <div class="injury-row">
+                <svg class="injury-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 2h6M10 2v3L8 8v13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V8l-2-3V2" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>
+                    <path d="M8 12h8v9H8z" fill="currentColor"/>
+                </svg>
+                <span class="injury-label" id="foodbuff-label">หิวช้าลง</span>
+                <span class="injury-time" id="foodbuff-time"></span>
+            </div>
+            <div class="injury-bar"><i id="foodbuff-bar"></i></div>
+        </div>
+        <!-- มีหมายจับค้างอยู่ (b_police) -->
+        <div class="injury wanted" id="wanted">
+            <div class="injury-row">
+                <svg class="injury-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2l2.6 6.3 6.8.6-5.2 4.4 1.6 6.7L12 16.4 6.2 20l1.6-6.7L2.6 8.9l6.8-.6z" fill="currentColor"/>
+                </svg>
+                <span class="injury-label">มีหมายจับ</span>
+                <span class="injury-time" id="wanted-info"></span>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

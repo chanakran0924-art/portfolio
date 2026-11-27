@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pickpocket</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="pick" class="pick" aria-hidden="true">
+        <div class="head">
+            <span id="title" class="title"></span>
+            <span id="loot" class="loot"></span>
+            <span id="status" class="status"></span>
+        </div>
+        <!-- purse interior: covered lumps are added by app.js -->
+        <div id="board" class="board">
+            <div id="hand" class="hand"></div>
+            <div id="feel" class="feel"></div>
+            <div id="feelbar" class="feelbar"><i></i></div>
+        </div>
+        <div class="meters">
+            <div class="bar-row">
+                <span id="noise-label" class="bar-label"></span>
+                <div class="bar"><div id="noise" class="fill noise"></div></div>
+            </div>
+            <div class="bar time"><div id="time" class="fill timefill"></div></div>
+        </div>
+        <div id="hint" class="hint"></div>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

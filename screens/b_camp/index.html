@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>b_camp</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="book.css">
+</head>
+<body>
+    <div id="backdrop" class="backdrop hidden"></div>
+
+    <section id="cook" class="panel hidden" aria-labelledby="title">
+        <header class="head">
+            <h1 id="title">กองไฟ</h1>
+
+            <div class="fire-timer" id="fire-timer">
+                <span class="flame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 2c1 3.2-1.6 4.9-1.6 7.6 0 1.3.8 2.3 2 2.3 1.6 0 2.3-1.4 2-3.4 2.4 1.7 3.6 4.2 3.6 6.5A6 6 0 0 1 12 21a6 6 0 0 1-6-6c0-4.4 4.3-6.7 6-13z"/></svg>
+                </span>
+                <span class="fire-label" id="fire-label">ไฟดับใน</span>
+                <span class="fire-time" id="fire-time">--:--</span>
+                <button id="fuel-btn" class="fuel-btn hidden" title="คลิก = 1 อัน · Shift + คลิก = 5 อัน">เติมไม้</button>
+                <span class="fire-bar"><span id="fire-fill"></span></span>
+            </div>
+
+            <button class="close" data-close aria-label="ปิด">
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+        </header>
+
+        <div class="body">
+            <aside class="bag" id="bag-zone">
+                <p class="label">กระเป๋า</p>
+                <div id="bag" class="bag-grid"></div>
+                <p id="bag-empty" class="bag-empty hidden">ไม่มีของที่ใช้ทำอาหาร</p>
+            </aside>
+
+            <main class="station">
+                <p class="label" id="station-label">ช่องทำอาหาร</p>
+
+                <div class="stage">
+                    <div id="slots" class="slots"></div>
+
+                    <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+                    <div class="result">
+                        <div id="result-slot" class="slot result-slot empty"><span class="slot-q">?</span></div>
+                        <p id="result-name" class="result-name muted">—</p>
+                    </div>
+                </div>
+
+                <p id="result-meta" class="result-meta muted"></p>
+            </main>
+        </div>
+
+        <footer class="foot">
+            <span class="hint">ลากของมาใส่ช่อง · <b>Shift</b> ใส่ทั้งหมด · <b>คลิกขวา</b> เอาออก</span>
+            <button id="clear-btn" class="text-btn">ล้าง</button>
+            <div id="progress" class="progress hidden">
+                <span id="progress-fill" class="progress-fill"></span>
+                <span id="progress-text" class="progress-text">กำลังทำอาหาร...</span>
+            </div>
+            <button id="cook-btn" class="primary" disabled><span id="cook-label">ทำอาหาร</span></button>
+        </footer>
+    </section>
+
+    <div id="ghost" class="ghost hidden"></div>
+
+    <!-- ---------------------------------------------------------------- ตำราเชฟ -->
+    <div id="book-layer" class="book-layer hidden">
+        <div id="book" class="book">
+            <!-- หน้าขวา: ที่คั่นหนังสือ (หมวด) + รายการสูตร -->
+            <div class="page page-right">
+                <nav id="book-tabs" class="tabs"></nav>
+                <div class="page-inner">
+                    <h2 id="cat-title" class="cat-title"></h2>
+                    <p id="cat-count" class="cat-count"></p>
+                    <div id="recipe-grid" class="recipe-grid"></div>
+                </div>
+                <span class="page-no" id="page-no">2</span>
+            </div>
+
+            <!-- ปก: หน้าแรก = ปกหนัง, หลัง = หน้าซ้ายของหนังสือ (พลิกไปทางซ้ายตอนเปิด) -->
+            <div id="leaf" class="leaf">
+                <div class="face cover">
+                    <div class="cover-frame">
+                        <svg id="cover-emblem" class="cover-emblem" viewBox="0 0 64 64" aria-hidden="true">
+                            <path d="M20 30c-5 0-8-4-8-8 0-5 4-8 8-8 1-5 6-8 12-8s11 3 12 8c4 0 8 3 8 8 0 4-3 8-8 8v4H20z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+                            <path d="M20 38h24v6c0 3-2 5-5 5H25c-3 0-5-2-5-5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+                            <path d="M26 20v8M32 18v10M38 20v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <h1 id="cover-title" class="cover-title">ตำราเชฟ</h1>
+                        <span id="cover-sub" class="cover-sub">RECIPE BOOK</span>
+                    </div>
+                </div>
+                <div class="face back page page-left">
+                    <div class="page-inner">
+                        <p id="book-eyebrow" class="left-eyebrow">บันทึกสูตรอาหาร</p>
+                        <h1 id="book-title" class="book-title">ตำราเชฟ</h1>
+                        <div class="ornament" aria-hidden="true"></div>
+
+                        <div class="progress-block">
+                            <span class="progress-label">ค้นพบแล้ว</span>
+                            <span id="book-progress" class="progress-value">0 / 0</span>
+                            <span class="progress-track"><span id="book-progress-fill"></span></span>
+                        </div>
+
+                        <ul id="cat-list" class="cat-list"></ul>
+
+                        <p class="left-note">สีเทา = ยังไม่เคยทำ ลองทำที่<span id="book-where">กองไฟ</span>ดู<br>รูปกุญแจ = ต้องอัปสกิลก่อนถึงจะทำได้</p>
+                    </div>
+                    <span class="page-no">1</span>
+                </div>
+            </div>
+
+            <button class="book-close" data-book-close aria-label="ปิด">&#10005;</button>
+        </div>
+
+        <div id="book-tip" class="book-tip hidden"></div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="book.js"></script>
+</body>
+</html>

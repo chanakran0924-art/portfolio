@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>b_barbershop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="drag-area"></div>
+
+    <div id="shop" class="hidden">
+        <aside id="browser" class="panel">
+            <header>
+                <div class="brand">
+                    <h1>ร้านตัดผม</h1>
+                    <span id="shop-name"></span>
+                </div>
+                <nav id="tabs"></nav>
+                <p id="prices" class="muted"></p>
+            </header>
+
+            <section class="scroll body">
+                <div class="section-head">
+                    <h3><span id="style-title">ทรง</span> <span id="style-owned" class="tag hidden">ใส่อยู่</span></h3>
+                    <div class="nav">
+                        <button id="style-prev">‹</button>
+                        <span id="style-value" class="nav-value"></span>
+                        <button id="style-next">›</button>
+                    </div>
+                </div>
+
+                <div id="colors-block">
+                    <div class="section-head">
+                        <h3>สี</h3>
+                        <div class="nav">
+                            <button id="color-prev">‹</button>
+                            <span id="color-value" class="nav-value"></span>
+                            <button id="color-next">›</button>
+                        </div>
+                    </div>
+                    <div id="colors"></div>
+                </div>
+            </section>
+        </aside>
+
+        <aside id="cart" class="panel">
+            <h2>สรุป</h2>
+            <ul id="cart-lines"></ul>
+            <p id="cart-empty" class="muted">ยังไม่ได้เปลี่ยนอะไร</p>
+
+            <div class="camera-sliders">
+                <label class="slider">ซูม <input id="cam-zoom" type="range" min="0" max="100" value="50"></label>
+                <label class="slider">สูง / ต่ำ <input id="cam-height" type="range" min="0" max="100" value="50"></label>
+            </div>
+            <div class="total">รวม <strong id="total">$0</strong></div>
+            <div class="actions">
+                <button id="close" class="secondary">ออก</button>
+                <button id="buy" disabled>จ่ายเงิน</button>
+            </div>
+            <p class="hint">A / D หรือลากเมาส์ หมุน · W / S ซูม<br>Q / E เปลี่ยนหมวด · ← / → ทรง · ↑ / ↓ สี · Esc ออก</p>
+        </aside>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

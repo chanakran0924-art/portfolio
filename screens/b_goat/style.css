@@ -1,0 +1,188 @@
+@font-face {
+    font-family: "Noto Sans Thai";
+    src: url("fonts/NotoSansThai.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    font-family: "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif;
+    --paper: #f2e7ce;
+    --muted: #b9ae96;
+    --accent: #f2ede2;
+    --food: #93b34e;
+    --water: #5c9bd1;
+    --milk: #efe4c8;
+    --low: #c8553d;
+}
+
+* { box-sizing: border-box; }
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: transparent !important;
+}
+
+/* left side, above the minimap */
+.hud {
+    position: fixed;
+    left: 28px;
+    bottom: 33vh;
+    width: 236px;
+    padding: 11px 13px 10px;
+    color: var(--paper);
+    background: rgba(10, 12, 10, 0.84);
+    border: 1px solid rgba(242, 237, 226, 0.35);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity 180ms ease, transform 180ms ease;
+    pointer-events: none;
+}
+
+.hud.show {
+    opacity: 1;
+    transform: none;
+}
+
+.hud-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.hud-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+}
+
+.hud-state {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(242, 231, 206, 0.12);
+    color: var(--paper);
+    opacity: 0;
+    transition: opacity 160ms ease;
+}
+
+.hud-state.on { opacity: 1; animation: pulse 1.4s ease-in-out infinite; }
+
+.stat + .stat { margin-top: 7px; }
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+
+.icon {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#food .icon { color: var(--food); }
+#water .icon { color: var(--water); }
+#milk .icon { color: var(--milk); }
+
+.label { flex: 1; }
+
+.value {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.bar {
+    position: relative;
+    height: 7px;
+    margin-top: 3px;
+    overflow: hidden;
+    background: rgba(242, 231, 206, 0.1);
+    border-radius: 4px;
+}
+
+.fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: 4px;
+    transition: width 450ms ease, background-color 300ms ease;
+}
+
+#food .fill { background: var(--food); }
+#water .fill { background: var(--water); }
+#milk .fill { background: var(--milk); }
+
+.stat.low .fill { background: var(--low); }
+.stat.low .value { color: #e08b76; }
+
+/* the level the bar must stay above for the milk bar to fill */
+.mark {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: rgba(10, 12, 10, 0.75);
+}
+
+#milk.full .fill { box-shadow: 0 0 10px rgba(239, 228, 200, 0.85); }
+#milk.full .value { color: var(--milk); }
+
+.hud-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    min-height: 16px;
+}
+
+.hint {
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--muted);
+}
+
+.hint.good { color: var(--milk); font-weight: 600; }
+
+.left {
+    display: flex;
+    gap: 3px;
+    flex: none;
+}
+
+.left i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1px solid var(--milk);
+}
+
+.left i.on { background: var(--milk); }
+
+@keyframes pulse {
+    50% { opacity: 0.55; }
+}

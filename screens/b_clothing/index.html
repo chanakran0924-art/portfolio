@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>b_clothing</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="drag-area"></div>
+
+    <div id="shop" class="hidden">
+        <aside id="browser" class="panel">
+            <header>
+                <div class="brand">
+                    <h1>ร้านเสื้อผ้า</h1>
+                    <span id="shop-name"></span>
+                </div>
+                <nav id="tabs"></nav>
+                <nav id="groups"></nav>
+                <input id="search" type="text" placeholder="ค้นหาหมวด / ชิ้น" autocomplete="off">
+            </header>
+
+            <section id="categories" class="scroll"></section>
+
+            <section id="editor" class="scroll hidden">
+                <button id="back" class="link">‹ หมวดทั้งหมด</button>
+                <div class="editor-title">
+                    <h2 id="category-name"></h2>
+                    <span id="price" class="muted"></span>
+                </div>
+
+                <h3 id="models-title">แบบ</h3>
+                <div id="models" class="grid"></div>
+
+                <div id="variants-block">
+                    <h3>สี</h3>
+                    <div id="variants" class="grid small"></div>
+                </div>
+
+                <div id="dye-block">
+                    <h3>ย้อมสี <span id="dye-price" class="muted"></span></h3>
+                    <p id="dye-hint" class="muted">เลือกชิ้นจากหมวดนี้ก่อน แล้วค่อยย้อมสี</p>
+                    <div id="dye-controls">
+                        <div id="palettes" class="chips"></div>
+                        <label class="slider">สีหลัก <input type="range" min="0" max="254" value="0" data-tint="tint0"><span>0</span></label>
+                        <label class="slider">สีรอง <input type="range" min="0" max="254" value="0" data-tint="tint1"><span>0</span></label>
+                        <label class="slider">สีที่สาม <input type="range" min="0" max="254" value="0" data-tint="tint2"><span>0</span></label>
+
+                        <div class="dye-tools">
+                            <button id="dye-random" class="secondary">สุ่มสี</button>
+                            <button id="dye-save" class="secondary">บันทึกสีนี้</button>
+                        </div>
+                        <div id="dye-saved-block">
+                            <h4>สีที่บันทึกไว้ <span class="muted">· คลิกขวาเพื่อลบ</span></h4>
+                            <div id="dye-saved" class="chips"></div>
+                        </div>
+                        <div id="dye-copy-block">
+                            <h4>ใช้สีเดียวกับ</h4>
+                            <div id="dye-copy" class="chips"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="remove" class="secondary wide">ถอดชิ้นนี้ออก</button>
+            </section>
+        </aside>
+
+        <aside id="cart" class="panel">
+            <h2>ตะกร้า</h2>
+            <ul id="cart-lines" class="scroll"></ul>
+            <p id="cart-empty" class="muted">ยังไม่ได้เลือกอะไร</p>
+
+            <div class="focus">
+                <button data-focus="full">ทั้งตัว</button>
+                <button data-focus="upper">ส่วนบน</button>
+                <button data-focus="lower">ส่วนล่าง</button>
+            </div>
+            <div class="camera-sliders">
+                <label class="slider">ซูม <input id="cam-zoom" type="range" min="0" max="100" value="50"></label>
+                <label class="slider">สูง / ต่ำ <input id="cam-height" type="range" min="0" max="100" value="50"></label>
+            </div>
+            <div class="total">รวม <strong id="total">$0</strong></div>
+            <div class="actions">
+                <button id="close" class="secondary">ออก</button>
+                <button id="buy">ซื้อ</button>
+            </div>
+            <p class="hint">A / D หรือลากเมาส์ หมุน · W / S ซูม · Esc ออก</p>
+        </aside>
+
+        <!-- dye panel of the category list, the dye controls are moved in here when "ย้อมสี" is pressed -->
+        <aside id="dye-panel" class="panel scroll hidden">
+            <div class="dye-panel-head">
+                <h2 id="dye-panel-title"></h2>
+                <button id="dye-close" class="link">✕</button>
+            </div>
+        </aside>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

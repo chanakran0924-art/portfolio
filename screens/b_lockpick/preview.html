@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lockpick Preview</title>
+    <!-- Browser preview only, not loaded by the game (not listed in fxmanifest files) -->
+    <link rel="stylesheet" href="web/style.css">
+    <style>
+        html, body {
+            background:
+                radial-gradient(ellipse at 50% 30%, rgba(120, 140, 90, 0.35), transparent 60%),
+                linear-gradient(180deg, #4d5a3a 0%, #3b4630 55%, #2a3122 100%) !important;
+        }
+        .preview-bar {
+            position: fixed;
+            z-index: 5;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            font-family: "Noto Sans Thai", Tahoma, sans-serif;
+        }
+        .preview-bar button {
+            padding: 6px 14px;
+            color: #f2e7ce;
+            font: inherit;
+            font-size: 13px;
+            background: rgba(10, 12, 10, 0.85);
+            border: 1px solid rgba(210, 169, 97, 0.42);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .preview-bar button:hover { border-color: #d2a961; }
+        .preview-log {
+            position: fixed;
+            z-index: 5;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #f2e7ce;
+            font-family: "Noto Sans Thai", Tahoma, sans-serif;
+            font-size: 13px;
+            text-shadow: 0 1px 3px #000;
+        }
+        /* keep the cursor visible in the preview so the buttons are usable */
+        body.lp-open { cursor: crosshair; }
+    </style>
+</head>
+<body>
+    <div class="preview-bar">
+        <button data-level="crate">กล่องเสบียง (1 สลัก, ปิ่น 3)</button>
+        <button data-level="easy">easy</button>
+        <button data-level="normal">normal</button>
+        <button data-level="hard">hard</button>
+        <button data-level="tb_easy">สลัก easy</button>
+        <button data-level="tb_normal">สลัก normal</button>
+        <button data-level="tb_hard">สลัก hard (เซฟรถไฟ)</button>
+        <button data-level="dl_easy">แป้น easy</button>
+        <button data-level="dl_normal">แป้น normal</button>
+        <button data-level="dl_hard">แป้น hard</button>
+    </div>
+    <div id="preview-log" class="preview-log"></div>
+
+    <!-- Copy of web/index.html markup: update this when the game page changes -->
+    <main id="lockpick" class="lockpick" aria-hidden="true">
+        <!-- Images and lock layout from redm_lockpick (see CREDITS.md) -->
+        <div id="lp-wrap" class="lp-wrap">
+            <img src="web/img/collar.png" alt="" id="lp-collar" class="lp-collar">
+            <div id="lp-cylinder" class="lp-cylinder"></div>
+            <div id="lp-driver" class="lp-driver"></div>
+            <div id="lp-pin" class="lp-pin">
+                <div class="top"></div>
+                <div class="bott"></div>
+            </div>
+        </div>
+
+        <section class="lp-panel">
+            <header class="lp-head">
+                <span id="lp-title" class="lp-title"></span>
+                <span id="lp-pins" class="lp-pins"></span>
+            </header>
+            <div class="lp-health"><div id="lp-health-fill" class="lp-health-fill"></div></div>
+            <p id="lp-status" class="lp-status"></p>
+            <footer class="lp-keys">
+                <span><kbd>เมาส์</kbd> <span id="lp-hint-move"></span></span>
+                <span><kbd>SPACE</kbd> <span id="lp-hint-turn"></span></span>
+                <span><kbd>ESC</kbd> <span id="lp-cancel"></span></span>
+            </footer>
+        </section>
+    </main>
+
+    <!-- Copy of the tumbler markup in web/index.html -->
+    <main id="tumbler" class="lockpick tumbler" aria-hidden="true">
+        <div class="tb-wrap">
+            <div id="tb-lock" class="tb-lock">
+                <div class="tb-housing"></div>
+                <div class="tb-plug"></div>
+                <div class="tb-shear"></div>
+                <div id="tb-pick" class="tb-pick"><div class="tb-pick-tip"></div><div class="tb-pick-bar"></div></div>
+            </div>
+        </div>
+
+        <section class="lp-panel">
+            <header class="lp-head">
+                <span id="tb-title" class="lp-title"></span>
+                <span id="tb-pins" class="lp-pins"></span>
+            </header>
+            <div class="lp-health"><div id="tb-health-fill" class="lp-health-fill"></div></div>
+            <p id="tb-status" class="lp-status"></p>
+            <footer class="lp-keys">
+                <span><kbd>A D</kbd> <span id="tb-hint-move"></span></span>
+                <span><kbd>SPACE</kbd> <span id="tb-hint-push"></span></span>
+                <span><kbd>ESC</kbd> <span id="tb-cancel"></span></span>
+            </footer>
+        </section>
+    </main>
+
+    <!-- Safe dial style (style = 'dial'), drawn with CSS -->
+    <main id="dial" class="lockpick dial" aria-hidden="true">
+        <div class="dl-wrap">
+            <div id="dl-dial" class="dl-dial">
+                <div class="dl-bezel"></div>
+                <div id="dl-face" class="dl-face"></div>
+                <div class="dl-knob"><span id="dl-read" class="dl-read">00</span></div>
+                <div class="dl-pointer"></div>
+            </div>
+            <div class="dl-side">
+                <div id="dl-dir" class="dl-dir"></div>
+                <div id="dl-combo" class="dl-combo"></div>
+            </div>
+        </div>
+
+        <section class="lp-panel">
+            <header class="lp-head">
+                <span id="dl-title" class="lp-title"></span>
+                <span id="dl-pins" class="lp-pins"></span>
+            </header>
+            <p id="dl-status" class="lp-status"></p>
+            <footer class="lp-keys">
+                <span><kbd>A D</kbd> <span id="dl-hint-move"></span></span>
+                <span><kbd>SPACE</kbd> <span id="dl-hint-lock"></span></span>
+                <span><kbd>ESC</kbd> <span id="dl-cancel"></span></span>
+            </footer>
+        </section>
+    </main>
+
+    <script>
+        // Stand in for the game: catch the result the page would send to Lua
+        const log = document.getElementById("preview-log");
+        window.GetParentResourceName = () => "b_lockpick";
+        window.fetch = (url, options) => {
+            if (String(url).endsWith("/result")) {
+                const body = JSON.parse(options.body);
+                log.textContent = `ผลลัพธ์: success = ${body.success}, reason = ${body.reason}`;
+            }
+            return Promise.resolve(new Response("{}"));
+        };
+    </script>
+    <script src="web/app.js"></script>
+    <script src="web/tumbler.js"></script>
+    <script src="web/dial.js"></script>
+    <script>
+        // Same values as b_lockpick/config.lua
+        const levels = {
+            crate:  { pins: 1, lives: 3, sweet: 16, falloff: 35, shrink: 2, breakMs: 1200 },
+            easy:   { pins: 2, sweet: 24, falloff: 45, shrink: 2, breakMs: 1600 },
+            normal: { pins: 3, sweet: 16, falloff: 35, shrink: 2, breakMs: 1200 },
+            hard:   { pins: 4, sweet: 10, falloff: 30, shrink: 1, breakMs: 900 },
+            // style = 'tumbler' (TumblerDifficulties in config.lua)
+            tb_easy:   { style: "tumbler", pins: 4, zone: 14, rise: 95, bindRise: 55, breakMs: 1500, dropOnMiss: false },
+            tb_normal: { style: "tumbler", pins: 5, zone: 10, rise: 110, bindRise: 65, breakMs: 1100, dropOnMiss: true },
+            // style = 'dial' (DialDifficulties in config.lua)
+            dl_easy:   { style: "dial", pins: 2, tolerance: 2, near: 12, speed: 18, lives: 3 },
+            dl_normal: { style: "dial", pins: 3, tolerance: 1, near: 10, speed: 20, lives: 3 },
+            dl_hard:   { style: "dial", pins: 4, tolerance: 1, near: 7, speed: 24, lives: 3 },
+            tb_hard:   { style: "tumbler", pins: 6, zone: 7, rise: 130, bindRise: 75, breakMs: 800, dropOnMiss: true, lives: 3 }
+        };
+        let id = 0;
+        function openLevel(name) {
+            log.textContent = `ระดับ: ${name}`;
+            // close whichever style is open before switching
+            window.postMessage({ action: "close" }, "*");
+            window.postMessage({
+                action: "open",
+                id: ++id,
+                ...levels[name],
+                minSweet: 6,
+                lockoutMs: 700,
+                labels: {
+                    title: "งัดกุญแจกล่องเสบียง",
+                    hintMove: "ขยับปิ่น",
+                    hintTurn: "ค้างเพื่อบิด",
+                    cancel: "ยกเลิก",
+                    miss: "ปิ่นหัก! ลองใหม่",
+                    success: "ปลดล็อกแล้ว",
+                    failed: "ปิ่นหักหมด งัดไม่สำเร็จ",
+                    hintPick: "เลือก",
+                    hintPush: "ค้างดัน ปล่อยตรงเส้น",
+                    set: "แกร๊ก! สลักติด",
+                    notBinding: "สลักนี้ลื่น ยังไม่ถึงลำดับ",
+                    missRelease: "ปล่อยผิดจังหวะ",
+                    dropped: "ปล่อยผิดจังหวะ สลักหล่นไป 1 อัน",
+                    hintTurn2: "หมุนแป้น",
+                    hintLock: "ล็อกเลข",
+                    turnRight: "หมุนขวา ↻",
+                    turnLeft: "หมุนซ้าย ↺",
+                    numberSet: "ตึก! ได้เลข %d",
+                    wrongNumber: "ไม่ใช่เลขนี้",
+                    dialFailed: "ลองผิดหมดแล้ว ตู้ล็อกตาย"
+                }
+            }, "*");
+        }
+        document.querySelectorAll("[data-level]").forEach((button) => {
+            button.addEventListener("click", () => {
+                button.blur(); // keep SPACE for the minigame, not the button
+                openLevel(button.dataset.level);
+            });
+        });
+        openLevel(location.hash ? location.hash.slice(1) : "dl_normal");
+    </script>
+</body>
+</html>

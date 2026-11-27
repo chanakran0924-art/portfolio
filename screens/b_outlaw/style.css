@@ -1,0 +1,269 @@
+@font-face {
+    font-family: "Noto Sans Thai";
+    src: url("fonts/NotoSansThai.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+/* same black/white frame as b_economy haggle bar */
+:root {
+    font-family: "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    --white: #f5f5f5;
+    --grey-1: rgba(255, 255, 255, 0.72);
+    --grey-2: rgba(255, 255, 255, 0.48);
+    --grey-3: rgba(255, 255, 255, 0.18);
+    --grey-4: rgba(255, 255, 255, 0.08);
+    --danger: #e0533d;
+    --warn: #e8b04a;
+    --bottom: 8vh;
+    --width: 540px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: transparent !important;
+    user-select: none;
+}
+
+.pick {
+    position: fixed;
+    bottom: var(--bottom);
+    left: 50%;
+    width: var(--width);
+    padding: 12px 16px;
+    color: var(--white);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    background: rgba(5, 5, 5, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 12px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.96);
+    transition: opacity 170ms ease, transform 170ms ease, border-color 170ms ease;
+    pointer-events: none;
+}
+
+.pick.visible {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+.pick.visible .board {
+    pointer-events: auto;
+}
+
+.pick.loud {
+    border-color: var(--danger);
+}
+
+.pick.visible.shake {
+    animation: shake 380ms ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translate(-50%, 0); }
+    20% { transform: translate(calc(-50% - 7px), 0); }
+    40% { transform: translate(calc(-50% + 6px), 0); }
+    60% { transform: translate(calc(-50% - 4px), 0); }
+    80% { transform: translate(calc(-50% + 3px), 0); }
+}
+
+.head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.status {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--grey-1);
+}
+
+.status.warn { color: var(--warn); }
+.status.danger { color: var(--danger); }
+.status.good { color: var(--white); }
+
+.loot {
+    display: flex;
+    gap: 6px;
+}
+
+.slot {
+    width: 22px;
+    height: 14px;
+    border: 1px solid var(--grey-2);
+    border-radius: 3px;
+}
+
+.slot.got {
+    background: var(--white);
+    border-color: var(--white);
+}
+
+/* ---- purse interior */
+.board {
+    position: relative;
+    height: 230px;
+    overflow: hidden;
+    cursor: none;
+    background:
+        radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.06), transparent 60%),
+        radial-gradient(ellipse at 50% 50%, #2a221b 0%, #17120e 70%, #0b0907 100%);
+    border: 1px solid var(--grey-3);
+    border-radius: 50% / 34%;
+}
+
+.hand {
+    position: absolute;
+    z-index: 5;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border: 2px solid var(--white);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    transition: border-color 100ms, transform 100ms;
+}
+
+.hand.fast { border-color: var(--danger); transform: scale(1.15); }
+.hand.feeling { border-color: var(--warn); }
+
+/* a covered item: every lump looks the same until you feel it */
+.lump {
+    position: absolute;
+    width: 64px;
+    height: 44px;
+    /* margin set inline per lump (app.js start) so left/top is its centre */
+    background: radial-gradient(ellipse at 40% 35%, #6f675e 0%, #4a443e 55%, #2d2924 100%);
+    border-radius: 46% 54% 50% 50% / 55% 50% 50% 45%;
+    box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.45), 0 3px 6px rgba(0, 0, 0, 0.5);
+    transition: left 260ms ease, top 260ms ease, opacity 200ms, transform 150ms;
+}
+
+.lump .ring {
+    position: absolute;
+    inset: -5px;
+    border: 2px solid transparent;
+    border-radius: inherit;
+    transition: border-color 150ms;
+}
+
+.lump.felt .ring { border-color: rgba(232, 176, 74, 0.55); border-style: dashed; }
+.lump.bad { animation: rattle 300ms; }
+.lump.bad .ring { border-color: var(--danger); border-style: solid; }
+.lump.taken { opacity: 0; transform: scale(0.5); pointer-events: none; }
+
+@keyframes rattle {
+    25% { transform: rotate(-9deg); }
+    75% { transform: rotate(9deg); }
+}
+
+.feel {
+    position: absolute;
+    z-index: 6;
+    padding: 3px 8px;
+    font-size: 12px;
+    color: var(--warn);
+    white-space: nowrap;
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid var(--warn);
+    border-radius: 6px;
+    opacity: 0;
+    transform: translate(-50%, -150%);
+    pointer-events: none;
+    transition: opacity 120ms;
+}
+
+.feel.show { opacity: 1; }
+
+.feelbar {
+    position: absolute;
+    z-index: 6;
+    width: 40px;
+    height: 3px;
+    margin-left: -20px;
+    background: var(--grey-3);
+    border-radius: 2px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.feelbar i {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--warn);
+    border-radius: inherit;
+}
+
+/* ---- meters */
+.meters {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bar-label {
+    flex: none;
+    width: 40px;
+    font-size: 12px;
+    color: var(--grey-1);
+}
+
+.bar {
+    flex: 1;
+    height: 10px;
+    overflow: hidden;
+    background: var(--grey-4);
+    border: 1px solid var(--grey-3);
+    border-radius: 6px;
+}
+
+.bar.time {
+    height: 3px;
+    border: none;
+}
+
+.fill {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+}
+
+.fill.noise { background: var(--danger); }
+.fill.timefill { background: var(--grey-2); }
+
+.hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--grey-2);
+    text-align: center;
+}

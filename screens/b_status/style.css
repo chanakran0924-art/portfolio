@@ -1,0 +1,228 @@
+@font-face {
+    font-family: "Noto Sans Thai";
+    src: url("fonts/NotoSansThai.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    font-family: "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    --paper: #f2e7ce;
+    --muted: #c7bda7;
+    --panel: rgba(10, 12, 10, 0.78);
+    --border: rgba(255, 255, 255, 0.35);
+    /* ระยะจากขอบบน/ขวาของจอ */
+    --top: 3vh;
+    --right: 2vw;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: transparent !important;
+}
+
+.hud {
+    position: fixed;
+    top: var(--top);
+    right: var(--right);
+    display: grid;
+    gap: 6px;
+    pointer-events: none;
+}
+
+.status {
+    justify-self: end;
+    padding: 5px 12px;
+    white-space: nowrap;
+    color: var(--paper);
+    text-align: right;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transition: opacity 200ms ease;
+    pointer-events: none;
+}
+
+.status.visible {
+    opacity: 1;
+}
+
+.status-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    background: var(--dot, #7fa65a);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--dot, #7fa65a);
+    transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.status-label {
+    color: var(--text, var(--paper));
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.status-zone {
+    max-height: 0;
+    overflow: hidden;
+    color: var(--text, var(--muted));
+    font-size: 12px;
+    opacity: 0;
+    transition: max-height 250ms ease, opacity 250ms ease, margin 250ms ease;
+}
+
+.status-zone.visible {
+    max-height: 24px;
+    margin-top: 2px;
+    opacity: 1;
+}
+
+/* กล่องบาดเจ็บแยกใต้สถานะ ขอบซ้ายตรงกับกล่องบน */
+.injury {
+    justify-self: start;
+    display: none;
+    gap: 3px;
+    padding: 4px 10px 5px;
+    white-space: nowrap;
+    color: var(--paper);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    background: var(--panel);
+    border: 1px solid rgba(200, 67, 47, 0.35);
+    border-radius: 12px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+}
+
+.injury.visible {
+    display: grid;
+}
+
+.injury-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.injury-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: #c8432f;
+    filter: drop-shadow(0 0 3px rgba(200, 67, 47, 0.7)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+    animation: injury-pulse 1.6s ease-in-out infinite;
+}
+
+.injury-label {
+    color: #f0a593;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.injury-time {
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.injury-bar {
+    height: 2px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+}
+
+.injury-bar > i {
+    display: block;
+    height: 100%;
+    margin-left: auto;
+    background: #c8432f;
+    transition: width 1s linear;
+}
+
+/* มีหมายจับ: กล่องเดียวกับบาดเจ็บ ไม่มีแถบเวลา ดาวนายอำเภอกระพริบช้าๆ */
+.wanted {
+    border-color: rgba(214, 64, 48, 0.55);
+    padding-bottom: 4px;
+}
+
+.wanted .injury-icon {
+    color: #e0503c;
+    animation: injury-pulse 2.4s ease-in-out infinite;
+}
+
+.wanted .injury-label {
+    color: #f3a08f;
+}
+
+/* มีบาดแผล (b_wound): กล่องเดียวกับบาดเจ็บ ไม่มีแถบเวลา */
+.wound {
+    padding-bottom: 4px;
+}
+
+.wound .injury-icon {
+    animation: none;
+}
+
+/* จำคุก: กล่องเดียวกับบาดเจ็บ สีเหล็ก/ทองแทนสีเลือด */
+.jail {
+    border-color: rgba(224, 169, 109, 0.35);
+}
+
+.jail .injury-icon {
+    color: #e0a96d;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+    animation: none;
+}
+
+.jail .injury-label {
+    color: #f0cf9c;
+}
+
+.jail .injury-bar > i {
+    background: #e0a96d;
+}
+
+/* หิวช้าลง (บัฟเมนูนมแพะ): กล่องเดียวกับบาดเจ็บ สีครีมนม */
+.foodbuff {
+    border-color: rgba(239, 228, 200, 0.35);
+}
+
+.foodbuff .injury-icon {
+    color: #efe4c8;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+    animation: none;
+}
+
+.foodbuff .injury-label {
+    color: #f4ecd8;
+}
+
+.foodbuff .injury-bar > i {
+    background: #efe4c8;
+}
+
+@keyframes injury-pulse {
+    50% {
+        opacity: 0.45;
+    }
+}

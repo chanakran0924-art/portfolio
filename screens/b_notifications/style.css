@@ -1,0 +1,175 @@
+@font-face {
+    font-family: "Noto Sans Thai";
+    src: url("fonts/NotoSansThai.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: normal;
+    font-family: "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    --paper: #f2e7ce;
+    --muted: #c7bda7;
+    --gold: #d2a961;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: transparent !important;
+}
+
+.notification-container {
+    position: fixed;
+    z-index: 10;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    width: min(390px, calc(100vw - 32px));
+    flex-direction: column;
+    gap: 9px;
+    pointer-events: none;
+}
+
+.notification-container[data-position="top-left"] {
+    right: auto;
+    left: 24px;
+}
+
+.notification-container[data-position="bottom-right"] {
+    top: auto;
+    bottom: 24px;
+    flex-direction: column-reverse;
+}
+
+.notification-container[data-position="bottom-left"] {
+    top: auto;
+    right: auto;
+    bottom: 24px;
+    left: 24px;
+    flex-direction: column-reverse;
+}
+
+.notification {
+    --accent: var(--gold);
+    position: relative;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 11px;
+    padding: 12px 14px 15px;
+    overflow: hidden;
+    color: var(--paper);
+    background: rgba(10, 12, 10, 0.88);
+    border: 1px solid rgba(210, 169, 97, 0.42);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transform: translateX(12px);
+    transition: opacity 170ms ease, transform 170ms ease;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+[data-position="top-left"] .notification,
+[data-position="bottom-left"] .notification {
+    transform: translateX(-12px);
+}
+
+.notification.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.notification.removing {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+
+.notification--info {
+    --accent: #c8c8c8;
+}
+
+.notification--success {
+    --accent: #9fb879;
+}
+
+.notification--warning {
+    --accent: #f5f5f5;
+}
+
+.notification--error {
+    --accent: #d87863;
+}
+
+.notification-icon {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    align-self: center;
+    color: var(--accent);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.notification-content {
+    min-width: 0;
+}
+
+.notification-title {
+    margin: 0 0 2px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.notification-message {
+    margin: 0;
+    color: var(--paper);
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.notification-progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: notification-countdown var(--duration) linear forwards;
+}
+
+[data-position^="bottom"] .notification-progress {
+    transform-origin: right;
+}
+
+@keyframes notification-countdown {
+    to {
+        transform: scaleX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

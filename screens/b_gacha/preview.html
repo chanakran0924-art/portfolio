@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>b_gacha preview</title>
+    <link rel="stylesheet" href="web/style.css">
+    <style>
+        /* Preview only: fake game background + control bar (not loaded in game) */
+        .preview-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse at 30% 20%, #6b5a43 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 90%, #2f3a2a 0%, transparent 55%),
+                linear-gradient(180deg, #8a7a62, #3b3226);
+        }
+        .preview-bar {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 99;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .preview-bar button {
+            padding: 6px 12px;
+            font: 13px "Noto Sans Thai", Tahoma, sans-serif;
+            color: #fff;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="preview-bg"></div>
+    <div class="preview-bar">
+        <button type="button" data-box="gacha_common">เปิดกล่องธรรมดา</button>
+        <button type="button" data-box="gacha_rare">เปิดกล่องหายาก</button>
+        <button type="button" id="toggle-fail">จำลองกระเป๋าเต็ม: ปิด</button>
+    </div>
+
+    <!-- same markup as web/index.html -->
+    <div id="gacha" class="gacha" aria-hidden="true">
+        <div class="panel" role="dialog" aria-labelledby="gacha-title">
+            <header class="head">
+                <div>
+                    <h1 id="gacha-title">กล่องสุ่มจากเจ้าเมือง</h1>
+                </div>
+                <div class="count">มีอยู่ <b id="box-count">0</b> กล่อง</div>
+            </header>
+            <div class="reel">
+                <div class="reel-marker"></div>
+                <div id="track" class="track"></div>
+            </div>
+            <section class="pool">
+                <div class="pool-title">ของที่มีโอกาสได้</div>
+                <div id="pool" class="pool-grid"></div>
+            </section>
+            <footer class="actions">
+                <div class="bulk">
+                    <div class="stepper">
+                        <button id="qty-minus" type="button" aria-label="ลด">−</button>
+                        <input id="qty" type="number" min="1" value="1" inputmode="numeric" aria-label="จำนวนกล่อง">
+                        <button id="qty-plus" type="button" aria-label="เพิ่ม">+</button>
+                    </div>
+                    <button id="btn-bulk" class="btn ghost" type="button">เปิด 1 กล่อง</button>
+                    <button id="btn-all" class="btn ghost" type="button">เปิดทั้งหมด</button>
+                </div>
+                <button id="btn-close" class="btn ghost" type="button">ปิด <kbd>Esc</kbd></button>
+                <button id="btn-spin" class="btn primary" type="button">เปิดกล่อง <kbd>Space</kbd></button>
+            </footer>
+            <div id="result" class="result" hidden>
+                <div class="result-card">
+                    <div id="result-title" class="result-title">ได้รับ</div>
+                    <div id="result-tile" class="result-tile"></div>
+                    <div class="result-actions">
+                        <button id="btn-result-close" class="btn ghost" type="button">ปิด</button>
+                        <button id="btn-again" class="btn primary" type="button">เปิดอีก</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock of server.lua: same rewards as config.lua, rolls and replies like the server would
+        const RARITY = {
+            common: { label: 'ธรรมดา', color: '#9a9a9a' },
+            rare: { label: 'หายาก', color: '#4f8fd6' },
+            epic: { label: 'ล้ำค่า', color: '#a35ad6' },
+            legendary: { label: 'ตำนาน', color: '#d6a23a' },
+        };
+        const BOXES = {
+            gacha_common: { label: 'กล่องสุ่มธรรมดา', count: 25, rewards: [
+                { icon: '$', label: 'เงิน', amount: [10, 500], prefix: '$', weight: 30, rarity: 'common' },
+                { icon: 'item', label: 'ขนมปัง', amount: [2, 2], prefix: 'x', weight: 40, rarity: 'common' },
+                { icon: 'item', label: 'น้ำ', amount: [2, 2], prefix: 'x', weight: 40, rarity: 'common' },
+                { icon: 'item', label: 'copper_nugget', amount: [1, 1], prefix: 'x', weight: 30, rarity: 'common' },
+                { icon: 'item', label: 'iron_nugget', amount: [1, 1], prefix: 'x', weight: 30, rarity: 'common' },
+                { icon: 'item', label: 'diamond_nugget', amount: [1, 1], prefix: 'x', weight: 28, rarity: 'rare' },
+                { icon: 'item', label: 'gold_nugget', amount: [1, 1], prefix: 'x', weight: 20, rarity: 'rare' },
+                { icon: 'item', label: 'fishsoup', amount: [1, 1], prefix: 'x', weight: 15, rarity: 'rare' },
+                { icon: 'item', label: 'lockpick', amount: [1, 1], prefix: 'x', weight: 10, rarity: 'epic' },
+                { icon: 'item', label: 'reddimond', amount: [1, 1], prefix: 'x', weight: 10, rarity: 'epic' },
+                { icon: 'item', label: 'blacksteel', amount: [1, 1], prefix: 'x', weight: 10, rarity: 'epic' },
+                { icon: 'wagon', label: 'เกวียน (แบกได้ 150 กก.)', weight: 2, rarity: 'legendary' },
+                { icon: 'horse', label: 'ม้า Tennessee Walker (สุ่มสี)', weight: 2, rarity: 'legendary' },
+            ] },
+            gacha_rare: { label: 'กล่องสุ่มหายาก', count: 40, rewards: [
+                { icon: '$', label: 'เงิน', amount: [20, 60], prefix: '$', weight: 45, rarity: 'common' },
+                { icon: 'weapon', label: 'ปืนคาร์บิน', weight: 25, rarity: 'rare' },
+                { icon: 'G', label: 'ทอง', amount: [1, 3], prefix: 'x', weight: 18, rarity: 'epic' },
+                { icon: 'wagon', label: 'รถม้าบั๊กกี้', weight: 8, rarity: 'epic' },
+                { icon: 'horse', label: 'ม้าอาหรับขาว', weight: 4, rarity: 'legendary' },
+            ] },
+        };
+        const SPIN_TIME = 7000, BULK_SPIN_TIME = 4000, STRIP = 60;
+        let current = null, fail = false;
+
+        const send = (data) => window.postMessage(data, '*');
+        const total = (box) => box.rewards.reduce((s, r) => s + r.weight, 0);
+        const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+        function pick(box) {
+            let roll = Math.random() * total(box);
+            for (const r of box.rewards) { roll -= r.weight; if (roll < 0) return r; }
+            return box.rewards[box.rewards.length - 1];
+        }
+        function tile(r, amount) {
+            const rar = RARITY[r.rarity];
+            let text = null;
+            if (r.amount) {
+                text = amount != null ? `${r.prefix}${amount}`
+                    : r.amount[0] === r.amount[1] ? `${r.prefix}${r.amount[0]}` : `${r.prefix}${r.amount[0]}-${r.amount[1]}`;
+            }
+            return { label: r.label, icon: r.icon, image: null, amount: text, color: rar.color, rarity: rar.label };
+        }
+        function openBox(key) {
+            current = key;
+            const box = BOXES[key];
+            send({ action: 'open', box: {
+                key, label: box.label, count: box.count,
+                rewards: box.rewards.map((r) => tile(r)),
+            } });
+        }
+
+        window.fetch = async (url, opts) => {
+            const name = url.split('/').pop();
+            const body = JSON.parse(opts.body || '{}');
+            if (name === 'close') send({ action: 'close' });
+            if (name === 'bulk') {
+                const box = BOXES[body.key];
+                const times = Math.min(body.amount, box.count);
+                box.count -= times;
+                const groups = new Map();
+                for (let i = 0; i < times; i++) {
+                    const r = pick(box);
+                    const g = groups.get(r) || { rolls: 0, amount: 0 };
+                    g.rolls++;
+                    if (r.amount) g.amount += rand(r.amount[0], r.amount[1]);
+                    groups.set(r, g);
+                }
+                const rewards = box.rewards.filter((r) => groups.has(r)).map((r) => {
+                    const g = groups.get(r);
+                    const t = r.amount ? tile(r, g.amount) : { ...tile(r), amount: `x${g.rolls}` };
+                    return { ...t, ok: true, mailed: fail };
+                });
+                const refund = 0;
+                box.count += refund;
+                // one spin that stops on the rarest reward rolled, then the summary
+                const best = [...groups.keys()].reduce((a, b) => (b.weight < a.weight ? b : a));
+                const winIndex = STRIP - 5;
+                const strip = [];
+                for (let i = 1; i <= STRIP; i++) strip.push(i === winIndex ? tile(best) : tile(pick(box)));
+                send({ action: 'spin', strip, winIndex, duration: BULK_SPIN_TIME });
+                setTimeout(() => send({ action: 'bulkResult', opened: times, rewards, refund, count: box.count }), BULK_SPIN_TIME);
+            }
+            if (name === 'spin') {
+                const box = BOXES[body.key];
+                if (box.count < 1) return;
+                box.count--;
+                const reward = pick(box);
+                const amount = reward.amount ? rand(reward.amount[0], reward.amount[1]) : null;
+                const winIndex = STRIP - 5;
+                const strip = [];
+                for (let i = 1; i <= STRIP; i++) strip.push(i === winIndex ? tile(reward, amount) : tile(pick(box)));
+                send({ action: 'spin', strip, winIndex, duration: SPIN_TIME });
+                setTimeout(() => {
+
+                    send({ action: 'result', ok: true, reward: { ...tile(reward, amount), mailed: fail }, count: box.count });
+                }, SPIN_TIME);
+            }
+            return { ok: true };
+        };
+
+        document.querySelectorAll('[data-box]').forEach((b) => b.addEventListener('click', () => openBox(b.dataset.box)));
+        document.getElementById('toggle-fail').addEventListener('click', (e) => {
+            fail = !fail;
+            e.target.textContent = `จำลองกระเป๋าเต็ม: ${fail ? 'เปิด' : 'ปิด'}`;
+        });
+        window.addEventListener('load', () => openBox('gacha_rare'));
+    </script>
+    <script src="web/app.js"></script>
+</body>
+</html>

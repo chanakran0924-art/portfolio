@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fishing</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="tension" class="tension" aria-hidden="true">
+        <div class="tension-head">
+            <span id="tension-label" class="tension-label"></span>
+            <span id="tension-status" class="tension-status"></span>
+        </div>
+        <div class="tension-row">
+            <span id="arrow-left" class="tension-arrow">&#9664; A</span>
+            <div class="tension-track">
+                <div class="tension-danger"></div>
+                <div id="tension-fill" class="tension-fill"></div>
+                <span id="tension-percent" class="tension-percent">0%</span>
+            </div>
+            <span id="arrow-right" class="tension-arrow">D &#9654;</span>
+        </div>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

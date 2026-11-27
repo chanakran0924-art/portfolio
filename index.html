@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ชนกานต์ วรชาติรุ่งโรจน์ — สนธยา</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Bodoni+Moda:ital,wght@1,700;1,900&family=IBM+Plex+Mono:wght@300;400&family=Trirong:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-view="profile">
+    <div class="loader" id="loader" aria-hidden="true">
+        <div class="credo"><span>ศิลปะที่ดี</span><span>ไม่จำเป็นต้องเข้าใจ</span><span>แค่รู้สึกก็พอ</span></div>
+        <i id="loader-line"></i>
+        <span class="enter">คลิกเพื่อรู้สึก</span>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" id="cursor" aria-hidden="true"></div>
+
+    <audio id="bgm" loop preload="auto" src="Lana%20Del%20Rey%20Young%20and%20Beautiful.mp3"></audio>
+    <div class="sound-bar corner">
+        <button type="button" class="sound" id="sound" aria-pressed="false" aria-label="เปิดหรือปิดเพลง">
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span id="sound-t">เสียง · ปิด</span>
+        </button>
+        <label class="vol">
+            <input id="vol" type="range" min="0" max="100" value="40" aria-label="ระดับเสียง">
+        </label>
+    </div>
+
+    <div class="hud corner" aria-hidden="true"><span class="rec"></span><span id="tc">00:00:00:00</span><span id="scene">OPENING</span></div>
+
+    <p class="views corner" id="views" aria-live="polite"><span>เข้าชมแล้ว</span> <b id="views-n">—</b> <span>ครั้ง</span></p>
+
+    <header class="corner tl"><span>ชนกานต์ วรชาติรุ่งโรจน์</span></header>
+    <nav class="corner tr" aria-label="เมนูหลัก">
+        <button type="button" class="nav-i on" data-go="home">เริ่ม</button>
+        <button type="button" class="nav-i" data-go="about">ตัวตน</button>
+        <button type="button" class="nav-i" data-go="skills">เครื่องมือ</button>
+        <button type="button" class="nav-i" data-go="works">ผลงาน</button>
+        <button type="button" class="nav-i" data-go="scripts">เบื้องหลัง</button>
+        <button type="button" class="nav-i" data-go="contact">ติดต่อ</button>
+    </nav>
+
+    <header class="page-head">
+        <h1 id="page-title">ชนกานต์ วรชาติรุ่งโรจน์</h1>
+        <p class="lead" id="lead"></p>
+    </header>
+
+    <main id="profile" class="profile">
+        <section class="hero" id="home">
+            <canvas class="paint" id="paint" aria-hidden="true"></canvas>
+            <h2 class="mark">PORTFOLIO</h2>
+            <canvas class="reveal" id="reveal" aria-hidden="true"></canvas>
+            <p class="whisper">ขยับเมาส์ แล้วคุณจะเห็นผม</p>
+            <p class="hero-cue">เลื่อนลง</p>
+        </section>
+
+        <section class="monologue" id="monologue">
+            <div class="mono-stage">
+                <p class="mono-line">ผมทำในสิ่งที่เป็นคำถาม</p>
+                <p class="mono-line">ไม่ใช่คำตอบ</p>
+                <p class="mono-line">ผมไม่ได้อยากให้คุณเข้าใจ</p>
+                <p class="mono-line em">แค่อยากให้คุณรู้สึก</p>
+            </div>
+        </section>
+
+        <section class="sec" id="about">
+            <p class="tag">แนะนำตัวเอง</p>
+            <div class="about">
+                <figure class="lens" id="lens">
+                    <img class="base" src="portrait.jpg" alt="">
+                    <img class="sharp" src="portrait.jpg" alt="ชนกานต์ วรชาติรุ่งโรจน์">
+                </figure>
+                <div class="about-text">
+                    <p class="scrub" id="scrub">ชนกานต์ วรชาติรุ่งโรจน์</p>
+                    <div class="myself">
+                        <p class="kicker">My Self</p>
+                        <p>ผมทำในสิ่งที่เป็นคำถาม ไม่ใช่คำตอบ ผมรักผลงานที่ไม่ได้ใช้ตามอง แต่ต้องใช่ความรู้สึกในการมอง ผมรักศิลปะ ผมชอบที่จะค้นคว้า</p>
+                        <p>ผมเข้าเรียน มหาวิทยาลัยกรุงเทพ สาขาวิชาการผลิตเนื้อหาสร้างสรรค์และประสบการณ์ดิจิทัล เพื่อศึกษาเกี่ยวกับศิลปะของเทคโนโลยี เพราะผมเชื่อว่า ศิลปะที่ดี ไม่จำเป็นต้องเข้าใจ แค่รู้สึกก็พอ</p>
+                    </div>
+                    <dl class="facts">
+                        <div><dt>เกิด</dt><dd>16 พฤษภาคม 2547</dd></div>
+                        <div><dt>อยู่</dt><dd>กรุงเทพฯ</dd></div>
+                        <div><dt>งาน</dt><dd>Freelancer</dd></div>
+                        <div><dt>จบการศึกษา</dt><dd>Bangkok University</dd></div>
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        <section class="sec" id="skills">
+            <p class="tag">skill</p>
+            <!-- tools drift past in two rows; each row is cloned by fx.js for a seamless loop -->
+            <div class="marquee" aria-label="เครื่องมือที่ใช้">
+            <ul class="skills row-a">
+                <li><strong><sup>Adobe</sup>Photoshop</strong><span>ตัดต่อรูปภาพ แต่งสีภาพ</span></li>
+                <li><strong><sup>Adobe</sup>Premiere Pro</strong><span>ตัดต่อวิดีโอ</span></li>
+                <li><strong>DaVinci Resolve</strong><span>แต่งสีวิดีโอ</span></li>
+                <li><strong><sup>Adobe</sup>After Effects</strong><span>ตัดต่อวิดีโอ</span></li>
+            </ul>
+            <ul class="skills row-b">
+                <li><strong><sup>Adobe</sup>Illustrator</strong><span>อินโฟกราฟิก สร้างภาพ</span></li>
+                <li><strong>Canva</strong><span>อินโฟกราฟิก มูดบอร์ด สตอรี่บอร์ด</span></li>
+                <li><strong>Lua</strong><span>เขียนสคริปต์</span></li>
+                <li><strong>AI</strong><span>ช่วยคิด ช่วยสร้าง</span></li>
+            </ul>
+            </div>
+        </section>
+
+        <section class="sec" id="works">
+            <p class="tag">ผลงาน</p>
+            <div class="filters" aria-label="หมวดผลงาน">
+                <button type="button" class="filter on" data-f="all">ทั้งหมด <sup>14</sup></button>
+                <button type="button" class="filter" data-f="film">ภาพยนตร์สั้น <sup>3</sup></button>
+                <button type="button" class="filter" data-f="mv">MV <sup>2</sup></button>
+                <button type="button" class="filter" data-f="talk">สารคดี · สัมภาษณ์ <sup>2</sup></button>
+                <button type="button" class="filter" data-f="design">ออกแบบ <sup>3</sup></button>
+                <button type="button" class="filter" data-f="sonthaya">สนธยา <sup>4</sup></button>
+            </div>
+            <div class="works">
+                <article class="work" data-cat="film" data-kind="youtube" data-src="22ib_UeA4tg" data-title="Cyberbully">
+                    <button type="button" class="poster" aria-label="เล่น Cyberbully"><img loading="lazy" src="https://i.ytimg.com/vi/22ib_UeA4tg/maxresdefault.jpg" alt=""><span class="play">เล่น</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>ภาพยนตร์สั้น</span></p>
+                        <h3 class="work-title">Cyberbully</h3>
+                        <p class="role">คิดเนื้อเรื่อง กล้อง ตัดต่อ</p>
+                        <p class="links"><a href="https://youtu.be/22ib_UeA4tg" target="_blank" rel="noopener">YouTube ↗</a></p>
+                    </div>
+                </article>
+                <article class="work" data-cat="mv" data-kind="link" data-src="https://youtu.be/kYjHMwnWcxo" data-title="แค่ปล่อยให้เป็นแบบนี้">
+                        <!-- YouTube ไม่อนุญาตให้เล่นในเว็บอื่น จึงเปิดบน YouTube -->
+                    <a class="poster" href="https://youtu.be/kYjHMwnWcxo" target="_blank" rel="noopener" aria-label="ดู แค่ปล่อยให้เป็นแบบนี้ บน YouTube"><img loading="lazy" src="https://i.ytimg.com/vi/kYjHMwnWcxo/maxresdefault.jpg" alt=""><span class="play">ดูบน YouTube ↗</span></a>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>MV</span></p>
+                        <h3 class="work-title">แค่ปล่อยให้เป็นแบบนี้</h3>
+                        <p class="role">Cover MV · Final project · คิดเนื้อเรื่อง สตอรี่บอร์ด กำกับ กล้อง ตัดต่อ แต่งสี</p>
+                        <p class="links"><a href="https://www.canva.com/design/DAF_4TMtmhc/ZXmCYgbi1j6IEMktr3uOJA/view?embed" target="_blank" rel="noopener">Proposal ↗</a></p>
+                    </div>
+                </article>
+                <article class="work" data-cat="film" data-kind="youtube" data-src="PFOAyPTkk5g" data-title="ละครสั้นเรื่องกฎหมายคอนโด">
+                    <button type="button" class="poster" aria-label="เล่น ละครสั้นเรื่องกฎหมายคอนโด"><img loading="lazy" src="https://i.ytimg.com/vi/PFOAyPTkk5g/maxresdefault.jpg" alt=""><span class="play">เล่น</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>ภาพยนตร์สั้น</span></p>
+                        <h3 class="work-title">ละครสั้นเรื่องกฎหมายคอนโด</h3>
+                        <p class="role">คิดเนื้อเรื่อง สตอรี่บอร์ด นักแสดง ตัดต่อ</p>
+                        <p class="links"><a href="https://youtu.be/PFOAyPTkk5g" target="_blank" rel="noopener">YouTube ↗</a></p>
+                    </div>
+                </article>
+                <article class="work" data-cat="mv" data-kind="drive" data-src="1kiaRtwDvmbx69oJc6AUM4wuOO0vZfqkH" data-title="ฤดูที่ฉันเหงา">
+                    <button type="button" class="poster" aria-label="เล่น ฤดูที่ฉันเหงา"><img loading="lazy" src="https://drive.google.com/thumbnail?id=1kiaRtwDvmbx69oJc6AUM4wuOO0vZfqkH&amp;sz=w1280" alt=""><span class="play">เล่น</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>MV</span></p>
+                        <h3 class="work-title">ฤดูที่ฉันเหงา</h3>
+                        <p class="role">Cover MV · คิดเนื้อเรื่อง สตอรี่บอร์ด กำกับ กล้อง ตัดต่อ แต่งสี</p>
+                        <p class="links"><a href="https://www.dropbox.com/scl/fi/c8k51s2wvptk5oj5dq9ie/.rar?rlkey=7f9xr0lvqayjsfczzjghapumo&amp;st=1f3prte6&amp;dl=0" target="_blank" rel="noopener">ไฟล์งาน ↗</a></p>
+                    </div>
+                </article>
+                <article class="work" data-cat="film" data-kind="drive" data-src="1lROhcNf3irQ0AT0JHpTRVycqvXSEDPyP" data-title="งานประกวดหนังสั้น">
+                    <button type="button" class="poster" aria-label="เล่น งานประกวดหนังสั้น"><img loading="lazy" src="https://drive.google.com/thumbnail?id=1lROhcNf3irQ0AT0JHpTRVycqvXSEDPyP&amp;sz=w1280" alt=""><span class="play">เล่น</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>ภาพยนตร์สั้น</span></p>
+                        <h3 class="work-title">งานประกวดหนังสั้น</h3>
+                        <p class="role">คิดเนื้อเรื่อง สตอรี่บอร์ด กำกับ กล้อง ตัดต่อ แต่งสี</p>
+                    </div>
+                </article>
+                <article class="work" data-cat="talk" data-kind="youtube" data-src="6d1k9TeEkKQ" data-title="เงินสำคัญต่อชีวิตคู่หรือไม่">
+                    <button type="button" class="poster" aria-label="เล่น เงินสำคัญต่อชีวิตคู่หรือไม่"><img loading="lazy" src="https://i.ytimg.com/vi/6d1k9TeEkKQ/maxresdefault.jpg" alt=""><span class="play">เล่น</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>สารคดี · สัมภาษณ์</span></p>
+                        <h3 class="work-title">เงินสำคัญต่อชีวิตคู่หรือไม่</h3>
+                        <p class="role">สัมภาษณ์ · กำกับ กล้อง ตัดต่อ</p>
+                        <p class="links"><a href="https://www.youtube.com/watch?v=6d1k9TeEkKQ" target="_blank" rel="noopener">YouTube ↗</a></p>
+                    </div>
+                </article>
+                <article class="work" data-cat="talk" data-kind="youtube" data-src="Dhgc9C83MQU" data-title="สัมภาษณ์ป้าร้านยำ">
+                    <button type="button" class="poster" aria-label="เล่น สัมภาษณ์ป้าร้านยำ"><img loading="lazy" src="https://i.ytimg.com/vi/Dhgc9C83MQU/maxresdefault.jpg" alt=""><span class="play">เล่น</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>สารคดี · สัมภาษณ์</span></p>
+                        <h3 class="work-title">สัมภาษณ์ป้าร้านยำ</h3>
+                        <p class="role">กำกับ กล้อง ตัดต่อ แต่งสี</p>
+                        <p class="links"><a href="https://youtu.be/Dhgc9C83MQU" target="_blank" rel="noopener">YouTube ↗</a></p>
+                    </div>
+                </article>
+                <article class="work" data-cat="design" data-kind="frame" data-src="https://www.canva.com/design/DAF_HKDeKdY/tsNKslHBzbDQuJiNYaYSLg/view?embed" data-title="แบรนด์ให้กับวัด">
+                    <button type="button" class="poster" aria-label="เปิดดู แบรนด์ให้กับวัด"><img loading="lazy" src="works/poster-wat.jpg" alt=""><span class="play">เปิดดู</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>ออกแบบ</span></p>
+                        <h3 class="work-title">แบรนด์ให้กับวัด</h3>
+                        <p class="role">Project ในคลาส</p>
+                        <p class="links"><a href="https://www.canva.com/design/DAF_HKDeKdY/tsNKslHBzbDQuJiNYaYSLg/view?embed" target="_blank" rel="noopener">Canva ↗</a></p>
+                    </div>
+                </article>
+                <article class="work" data-cat="design" data-kind="frame" data-src="https://www.canva.com/design/DAGWd5oeEM4/kwuv7lKUeAejF58YKGt49g/view?embed" data-title="สร้างคอนเทนต์ให้ lolane">
+                    <button type="button" class="poster" aria-label="เปิดดู สร้างคอนเทนต์ให้ lolane"><img loading="lazy" src="works/poster-lolane.jpg" alt=""><span class="play">เปิดดู</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>ออกแบบ</span></p>
+                        <h3 class="work-title">สร้างคอนเทนต์ให้ lolane</h3>
+                        <p class="role">Final Project</p>
+                        <p class="links"><a href="https://www.canva.com/design/DAGWd5oeEM4/kwuv7lKUeAejF58YKGt49g/view?embed" target="_blank" rel="noopener">Canva ↗</a> <a href="https://www.bu.ac.th/th/comarts/featured-stories/1668" target="_blank" rel="noopener">ข่าว ม.กรุงเทพ ↗</a></p>
+                    </div>
+                </article>
+                <article class="work" data-cat="design" data-kind="image" data-src="works/infographic.png" data-title="จากภูเขา สู่เมืองใหญ่">
+                    <button type="button" class="poster" aria-label="เปิดดู จากภูเขา สู่เมืองใหญ่"><img loading="lazy" src="works/infographic.png" alt="อินโฟกราฟิก จากภูเขา สู่เมืองใหญ่ วิถีชาตินี้พันธุ์ไทยในสังคม"><span class="play">เปิดดู</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>ออกแบบ</span></p>
+                        <h3 class="work-title">จากภูเขา สู่เมืองใหญ่</h3>
+                        <p class="role">Infographic · วิถีชาตินี้พันธุ์ไทยในสังคม</p>
+                    </div>
+                </article>
+                <article class="work" data-cat="sonthaya" data-kind="video" data-src="works/sonthaya-craft-tiktok-v4.mp4" data-title="สนธยา · Craft">
+                    <button type="button" class="poster" aria-label="เล่น สนธยา · Craft"><video muted loop playsinline preload="metadata" src="works/sonthaya-craft-tiktok-v4.mp4#t=1.5"></video><span class="play">เล่น</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>สนธยา</span></p>
+                        <h3 class="work-title">สนธยา · Craft</h3>
+                        <p class="role">TikTok</p>
+                    </div>
+                </article>
+                <article class="work" data-cat="sonthaya" data-kind="video" data-src="works/sonthaya_worker_skills_v2.mp4" data-title="สนธยา · Worker skills">
+                    <button type="button" class="poster" aria-label="เล่น สนธยา · Worker skills"><video muted loop playsinline preload="metadata" src="works/sonthaya_worker_skills_v2.mp4#t=1.5"></video><span class="play">เล่น</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>สนธยา</span></p>
+                        <h3 class="work-title">สนธยา · Worker skills</h3>
+                    </div>
+                </article>
+                <article class="work" data-cat="sonthaya" data-kind="video" data-src="works/sonthaya1890_tiktok_v2.mp4" data-title="สนธยา 1890">
+                    <button type="button" class="poster" aria-label="เล่น สนธยา 1890"><video muted loop playsinline preload="metadata" src="works/sonthaya1890_tiktok_v2.mp4#t=1.5"></video><span class="play">เล่น</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>สนธยา</span></p>
+                        <h3 class="work-title">สนธยา 1890</h3>
+                        <p class="role">TikTok</p>
+                    </div>
+                </article>
+                <article class="work" data-cat="sonthaya" data-kind="video" data-src="works/sonthaya1890-ep1-tight.mp4" data-title="สนธยา 1890 ตอน 1">
+                    <button type="button" class="poster" aria-label="เล่น สนธยา 1890 ตอน 1"><video muted loop playsinline preload="metadata" src="works/sonthaya1890-ep1-tight.mp4#t=1.5"></video><span class="play">เล่น</span></button>
+                    <div class="work-copy">
+                        <p class="work-meta"><span class="take"></span><span>สนธยา</span></p>
+                        <h3 class="work-title">สนธยา 1890 ตอน 1</h3>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="sec" id="scripts">
+            <p class="tag">เบื้องหลัง · สคริปต์ในเกม</p>
+            <p class="bts-lead">นอกจากกล้อง ผมเขียนระบบให้เซิร์ฟเวอร์เกม RED M นี่คือบางส่วนที่หยิบมาให้ลองเล่น</p>
+            <div class="featured" id="featured"></div>
+            <button type="button" class="see-all" id="see-all" aria-expanded="false" aria-controls="all-scripts">ดูทั้งหมด</button>
+            <div class="shell" id="all-scripts">
+                <aside class="rail">
+                    <input id="find" type="search" placeholder="ค้นชื่อสคริปต์" autocomplete="off">
+                    <nav id="list" aria-label="รายชื่อสคริปต์"></nav>
+                </aside>
+                <section class="stage" aria-live="polite">
+                    <div id="detail" class="detail"></div>
+                    <div id="frame" class="frame">
+                        <iframe id="view" title="พรีวิวสคริปต์"></iframe>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="credits" id="credits">
+            <p class="credits-head">CREDITS</p>
+            <dl class="roll">
+                <div><dt>กำกับ · เขียนบท · กำกับภาพ · ตัดต่อ · แต่งสี · เขียนสคริปต์</dt><dd>ชนกานต์ วรชาติรุ่งโรจน์</dd></div>
+                <div><dt>แรงบันดาลใจ</dt><dd>คำถามที่ยังไม่มีคำตอบ</dd></div>
+                <div><dt>ดนตรีประกอบ</dt><dd>Young and Beautiful — Lana Del Rey</dd></div>
+                <div class="thanks"><dt>ขอบคุณเป็นพิเศษ</dt><dd>คุณ ที่ดูมาจนถึงตรงนี้</dd></div>
+            </dl>
+        </section>
+
+        <section class="sec contact" id="contact">
+            <p class="tag">สุดท้าย</p>
+            <p class="contact-line">ศิลปะที่ยากเกินกว่าจะเข้าใจ แต่ ง่ายที่จะรู้สึกถึงมัน</p>
+            <p class="contact-links">
+                <a href="mailto:chanakran0923@gmail.com">chanakran0923@gmail.com</a>
+                <a href="tel:+66824570732">082-457-0732</a>
+            </p>
+            <p class="socials">
+                <a href="https://www.facebook.com/share/1JvEJro8af/?mibextid=wwXIfr" target="_blank" rel="noopener" aria-label="Facebook">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.5 8.5V6.8c0-.7.5-1 1.2-1H17V3h-2.2C12.2 3 11 4.4 11 6.6v1.9H9v2.8h2V21h3.2v-9.7h2.3l.3-2.8h-2.6z"/></svg>
+                </a>
+                <a href="https://www.instagram.com/chanaklops85/" target="_blank" rel="noopener" aria-label="Instagram">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor"/></svg>
+                </a>
+            </p>
+            <p class="fin">— จบ —</p>
+        </section>
+    </main>
+
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+        <button type="button" class="lb-close" id="lb-close">ปิด ✕</button>
+        <div class="lb-stage" id="lb-stage"></div>
+        <p class="lb-title" id="lb-title"></p>
+    </div>
+
+    <script src="catalog.js"></script>
+    <script src="app.js"></script>
+    <script src="fx.js"></script>
+</body>
+</html>

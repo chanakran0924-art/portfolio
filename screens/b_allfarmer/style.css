@@ -1,0 +1,730 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: transparent;
+    pointer-events: none;
+}
+
+body.preview {
+    background:
+        radial-gradient(ellipse at 50% 45%, rgba(78, 78, 72, 0.45), transparent 55%),
+        linear-gradient(145deg, #363632, #1c1d1b 72%);
+}
+
+#harvest-prompt {
+    position: absolute;
+    left: 50%;
+    bottom: 8%;
+    transform: translate(-50%, 14px);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #fff;
+    font-family: "Leelawadee UI", Tahoma, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    text-align: center;
+    text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.95);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 160ms ease, transform 160ms ease, visibility 160ms;
+}
+
+#harvest-prompt .harvest-key {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+#harvest-prompt.visible {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    visibility: visible;
+}
+
+/* การ์ดสถานะพืช: โฮโลแกรมขาวดำลอยเหนือต้นไม้ */
+#growth-status {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, calc(-100% + 8px)) scale(0.94);
+    transform-origin: 50% 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease, transform 200ms ease, visibility 200ms;
+}
+
+#growth-status.visible {
+    transform: translate(-50%, -100%) scale(1);
+    opacity: 1;
+    visibility: visible;
+}
+
+.growth-card {
+    --card-strong: #ffffff;
+    --card-text: #e8e8e8;
+    --card-muted: rgba(255, 255, 255, 0.5);
+    --card-faint: rgba(255, 255, 255, 0.12);
+    --card-line: rgba(255, 255, 255, 0.16);
+    position: relative;
+    width: 214px;
+    margin-bottom: 22px;
+    padding: 11px 12px 11px;
+    border: 1px solid var(--card-line);
+    border-radius: 10px;
+    /* ห้ามใช้ backdrop-filter: NUI มองไม่เห็นภาพเกมข้างหลัง จะกลายเป็นกล่องดำ */
+    background:
+        radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.08), transparent 60%),
+        rgba(10, 10, 10, 0.8);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 6px 18px rgba(0, 0, 0, 0.45);
+    color: var(--card-text);
+    font-family: "Leelawadee UI", Tahoma, Arial, sans-serif;
+}
+
+/* เส้นนำสายตาและจุดชี้ลงหาต้นไม้ */
+.growth-card::before,
+.growth-card::after {
+    position: absolute;
+    left: 50%;
+    content: "";
+    transform: translateX(-50%);
+}
+
+.growth-card::before {
+    top: 100%;
+    width: 1px;
+    height: 18px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.1));
+}
+
+.growth-card::after {
+    top: calc(100% + 17px);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+/* ต้นของผู้อื่น: หรี่ทั้งการ์ด */
+.growth-card.not-owner {
+    --card-strong: #b5b5b5;
+    --card-text: #9e9e9e;
+    --card-muted: rgba(255, 255, 255, 0.35);
+}
+
+.growth-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* วงแหวนการเติบโตรอบไอคอน */
+.growth-icon {
+    position: relative;
+    display: grid;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+}
+
+.growth-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.growth-ring circle {
+    fill: none;
+    stroke-width: 2.5;
+}
+
+.growth-ring-track {
+    stroke: var(--card-faint);
+}
+
+.growth-ring-fill {
+    stroke: var(--card-strong);
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 500ms ease;
+}
+
+.growth-plant {
+    width: 22px;
+    height: 22px;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.4;
+}
+
+.growth-title {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.2;
+}
+
+.growth-crop {
+    overflow: hidden;
+    color: var(--card-strong);
+    font-size: 15px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ป้ายบอกว่าเป็นต้นของผู้อื่น */
+.owner-tag {
+    display: none;
+    flex: 0 0 auto;
+    padding: 1px 6px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    color: var(--card-muted);
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+/* ต้นของผู้อื่น: แสดงป้ายแทนคำว่า "การเติบโต" ใต้ตัวเลข */
+.growth-card.not-owner .owner-tag {
+    display: inline-block;
+    margin-top: 2px;
+}
+
+.growth-card.not-owner .growth-percent-label {
+    display: none;
+}
+
+.growth-stage-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* จุดบอกระยะการโต 3 ระยะ */
+.stage-dots {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.stage-dots i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--card-faint);
+}
+
+.growth-card[data-stage="1"] .stage-dots i:nth-child(-n + 1),
+.growth-card[data-stage="2"] .stage-dots i:nth-child(-n + 2),
+.growth-card[data-stage="3"] .stage-dots i {
+    background: var(--card-strong);
+}
+
+.growth-stage-name {
+    overflow: hidden;
+    color: var(--card-muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.growth-percent {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.1;
+}
+
+.growth-percent-value {
+    color: var(--card-strong);
+    font-size: 16px;
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+}
+
+.growth-percent-label {
+    color: var(--card-muted);
+    font-size: 9px;
+}
+
+/* แถวหลอดน้ำและปุ๋ย */
+.meter-row {
+    display: grid;
+    grid-template-columns: 12px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    margin-top: 7px;
+}
+
+/* เส้นคั่นเหนือแถวแรก (ตอนโตเต็มที่แถวน้ำซ่อน แถวปุ๋ยจะเป็นแถวแรก) */
+.water-row,
+.growth-card[data-stage="3"] .fertilizer-row {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--card-line);
+}
+
+.meter-icon {
+    width: 12px;
+    height: 12px;
+}
+
+.water-drop {
+    fill: var(--card-text);
+}
+
+.fertilizer-icon {
+    fill: none;
+    stroke: var(--card-text);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+}
+
+.fertilizer-row .meter-value {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+}
+
+/* ป้ายโบนัสผลผลิต แสดงเมื่อปุ๋ยเกินเกณฑ์ */
+.bonus-tag {
+    display: none;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--card-strong);
+    color: #0a0a0a;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.growth-card.fertilizer-bonus .bonus-tag {
+    display: inline-block;
+}
+
+.growth-card.fertilizer-bonus .fertilizer-row .meter-fill {
+    background: #ffffff;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+}
+
+.meter-track {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--card-faint);
+}
+
+.meter-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.55), #ffffff);
+    transition: width 400ms ease;
+}
+
+.meter-value {
+    min-width: 30px;
+    color: var(--card-text);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+/* น้ำต่ำ: หยดน้ำและแถบกระพริบ */
+.growth-card.low-water .water-drop,
+.growth-card.low-water .water-row .meter-fill {
+    animation: low-water-pulse 1s ease-in-out infinite;
+}
+
+.growth-card.low-water .water-row .meter-value {
+    color: var(--card-strong);
+    font-weight: 700;
+}
+
+@keyframes low-water-pulse {
+    50% {
+        opacity: 0.3;
+    }
+}
+
+/* โตเต็มที่: ซ่อนแถวน้ำ แสดงป้ายพร้อมเก็บเกี่ยว */
+.growth-ready {
+    display: none;
+    margin: 10px 0 0;
+    padding: 5px 0;
+    border-radius: 999px;
+    background: var(--card-strong);
+    color: #0a0a0a;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-align: center;
+}
+
+.growth-card[data-stage="3"] .growth-ready {
+    display: block;
+}
+
+.growth-card[data-stage="3"] .water-row {
+    display: none;
+}
+
+/* ป้ายปุ่มกดในการ์ด: แทนที่ป้าย "พร้อมเก็บเกี่ยว" เมื่อกดได้ */
+.growth-action {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 10px 0 0;
+    padding: 4px 10px 4px 4px;
+    border: 1px solid var(--card-line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--card-strong);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.growth-card.has-action .growth-action {
+    display: flex;
+}
+
+.growth-card.has-action .growth-ready {
+    display: none;
+}
+
+/* โตเต็มที่ + กดเก็บได้: ป้ายเป็นพื้นขาวเด่น */
+.growth-card[data-stage="3"].has-action .growth-action {
+    border-color: transparent;
+    background: var(--card-strong);
+    color: #0a0a0a;
+}
+
+.growth-action-key {
+    display: inline-grid;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    place-items: center;
+    border-radius: 5px;
+    background: var(--card-strong);
+    color: #0a0a0a;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.growth-card[data-stage="3"].has-action .growth-action-key {
+    background: #0a0a0a;
+    color: #ffffff;
+    box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.2);
+}
+
+.growth-action-key:empty {
+    display: none;
+}
+
+.growth-action-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.plant-stage {
+    display: none;
+}
+
+.growth-card[data-stage="1"] .plant-stage-1,
+.growth-card[data-stage="2"] .plant-stage-2,
+.growth-card[data-stage="3"] .plant-stage-3 {
+    display: inline;
+}
+
+.plant-stem,
+.plant-trunk {
+    stroke: var(--card-strong);
+}
+
+.plant-leaf {
+    fill: rgba(255, 255, 255, 0.25);
+    stroke: var(--card-strong);
+}
+
+.plant-canopy {
+    fill: rgba(255, 255, 255, 0.2);
+    stroke: var(--card-strong);
+}
+
+#admin-zones {
+    position: fixed;
+    z-index: 10;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(9, 10, 8, 0.76);
+    font-family: "Leelawadee UI", Tahoma, Arial, sans-serif;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 160ms ease, visibility 160ms;
+}
+
+#admin-zones.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.admin-zone-panel {
+    width: min(100%, 620px);
+    max-height: min(90vh, 850px);
+    overflow-y: auto;
+    padding: 26px;
+    border: 1px solid rgba(214, 187, 128, 0.36);
+    border-radius: 8px;
+    background: #1b1d19;
+    box-shadow: 0 18px 70px rgba(0, 0, 0, 0.55);
+    color: #f0ede6;
+    pointer-events: auto;
+}
+
+.admin-zone-header,
+.zone-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-zone-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-zone-eyebrow {
+    margin: 0 0 5px;
+    color: #d8b96e;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+}
+
+.admin-zone-header h1,
+.zone-list-heading h2 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.icon-button,
+.secondary-button,
+.delete-zone-button {
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f0ede6;
+    cursor: pointer;
+    font: inherit;
+}
+
+.icon-button {
+    width: 36px;
+    height: 36px;
+    font-size: 25px;
+    line-height: 1;
+}
+
+.secondary-button {
+    min-height: 36px;
+    padding: 0 12px;
+    color: #e5d2a3;
+    font-size: 13px;
+}
+
+.secondary-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.admin-zone-help,
+.zone-position-note {
+    color: #b9b7af;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#admin-zone-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.field-label {
+    margin-top: 5px;
+    color: #ddd8cc;
+    font-size: 14px;
+}
+
+#admin-zone-form input[type="text"],
+#admin-zone-form input[type="number"] {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid #46483f;
+    border-radius: 4px;
+    outline: none;
+    background: #121410;
+    color: #f4f0e7;
+    font: inherit;
+}
+
+#admin-zone-form input[type="range"] {
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    accent-color: #d0ad5f;
+    cursor: pointer;
+}
+
+.field-label output {
+    float: right;
+    color: #e4c36e;
+    font-weight: 700;
+}
+
+#admin-zone-form input:focus {
+    border-color: #c3a75f;
+}
+
+.crop-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.crop-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border: 1px solid #45473e;
+    border-radius: 4px;
+    background: #24261f;
+    color: #e8e3d7;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.crop-option input {
+    accent-color: #d0ad5f;
+}
+
+.zone-position-note {
+    margin: 0;
+    font-size: 12px;
+}
+
+.primary-button {
+    min-height: 43px;
+    margin-top: 4px;
+    border: 0;
+    border-radius: 4px;
+    background: #b4924d;
+    color: #181711;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.primary-button:hover {
+    background: #c7a85e;
+}
+
+.admin-zone-error {
+    min-height: 20px;
+    margin: 10px 0 0;
+    color: #ef9a8f;
+    font-size: 13px;
+}
+
+.zone-list-heading {
+    margin-top: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #3c3e36;
+}
+
+.zone-list-heading h2 {
+    font-size: 17px;
+}
+
+#zone-count {
+    color: #d8b96e;
+    font-size: 13px;
+}
+
+.zone-list {
+    display: grid;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.zone-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px;
+    border: 1px solid #3b3d35;
+    border-radius: 4px;
+    background: #22241e;
+}
+
+.zone-card h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+}
+
+.zone-card p,
+.empty-zone-list {
+    margin: 0;
+    color: #b9b7af;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.delete-zone-button {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border-color: rgba(220, 115, 103, 0.35);
+    color: #e99b91;
+    font-size: 13px;
+}
+
+.delete-zone-button:hover {
+    background: rgba(220, 115, 103, 0.14);
+}
+
+.empty-zone-list {
+    padding: 15px 2px;
+}

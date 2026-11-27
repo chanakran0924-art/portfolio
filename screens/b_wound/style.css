@@ -1,0 +1,411 @@
+@font-face {
+    font-family: "Noto Sans Thai";
+    src: url("fonts/NotoSansThai.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+/* โฮโลแกรม: เส้นฟ้าเรืองแสงบนพื้นมืดโปร่ง แผล = แดง */
+:root {
+    font-family: "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif;
+    --holo: #7fe3f2;
+    --holo-2: rgba(127, 227, 242, 0.55);
+    --holo-3: rgba(127, 227, 242, 0.22);
+    --holo-4: rgba(127, 227, 242, 0.08);
+    --wound: #ff5f56;
+    --wound-2: rgba(255, 95, 86, 0.35);
+    --text: #eaf6f8;
+    --text-2: rgba(234, 246, 248, 0.64);
+    --text-3: rgba(234, 246, 248, 0.38);
+    --ok: #8fe39a;
+    --bg: rgba(6, 16, 22, 0.86);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; user-select: none; }
+.hidden { display: none !important; }
+button { font: inherit; }
+
+/* ---------------------------------------------------------------- ข้อความลอยตามตัว */
+.overlay { position: fixed; inset: 0; pointer-events: none; }
+/* แบบเดียวกับข้อความ do บนหัวของ b_chat: ป้ายเหลืองพื้นดำ + ตัวขาวเงาดำ */
+.wound-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    will-change: transform;
+    max-width: 320px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px #000, 1px 1px 3px #000, -1px -1px 3px #000;
+}
+.wound-label b {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 0 7px;
+    border: 1px solid rgb(242, 207, 112);
+    border-radius: 3px;
+    background: #000;
+    color: rgb(242, 207, 112);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 18px;
+    text-shadow: none;
+    vertical-align: 2px;
+}
+
+.exam {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.6));
+    animation: fade 260ms ease;
+}
+@keyframes fade { from { opacity: 0; } }
+
+.card {
+    display: flex;
+    width: 860px;
+    max-width: calc(100vw - 32px);
+    height: 560px;
+    max-height: calc(100vh - 32px);
+    background: var(--bg);
+    border: 1px solid var(--holo-3);
+    border-radius: 6px;
+    box-shadow: 0 0 40px rgba(127, 227, 242, 0.12), inset 0 0 60px rgba(127, 227, 242, 0.04);
+    overflow: hidden;
+    animation: rise 320ms cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+
+/* ---------------------------------------------------------------- โฮโลแกรม */
+.stage {
+    position: relative;
+    flex: 0 0 330px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid var(--holo-3);
+    overflow: hidden;
+}
+.grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(var(--holo-4) 1px, transparent 1px),
+        linear-gradient(90deg, var(--holo-4) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse at center, #000 40%, transparent 80%);
+}
+.sweep {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 70px;
+    background: linear-gradient(to bottom, transparent, rgba(127, 227, 242, 0.12), transparent);
+    animation: sweep 3.6s linear infinite;
+    pointer-events: none;
+}
+@keyframes sweep { from { top: -70px; } to { top: 100%; } }
+
+.side {
+    position: absolute;
+    top: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--text-3);
+}
+.side-r { left: 18px; }
+.side-l { right: 18px; }
+
+.body {
+    position: relative;
+    height: 470px;
+    max-height: 86%;
+    filter: drop-shadow(0 0 6px rgba(127, 227, 242, 0.45));
+}
+.body [data-part] {
+    fill: rgba(127, 227, 242, 0.1);
+    stroke: var(--holo-2);
+    stroke-width: 1.4;
+    cursor: pointer;
+    transition: fill 160ms ease, stroke 160ms ease;
+}
+.body [data-part]:hover { fill: rgba(127, 227, 242, 0.24); stroke: var(--holo); }
+.body [data-part].hurt { fill: var(--wound-2); stroke: var(--wound); animation: pulse 1.6s ease-in-out infinite; }
+.body [data-part].hurt:hover { fill: rgba(255, 95, 86, 0.5); }
+.body [data-part].selected { stroke: #fff; stroke-width: 2.4; }
+@keyframes pulse { 50% { fill: rgba(255, 95, 86, 0.18); } }
+
+.marker circle { fill: var(--wound); }
+.marker .ring { fill: none; stroke: var(--wound); stroke-width: 1.2; animation: ring 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.marker text { fill: #fff; font-size: 9px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.marker { pointer-events: none; }
+@keyframes ring { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+
+.part-tip {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--holo);
+    min-height: 18px;
+}
+
+/* ---------------------------------------------------------------- แผงขวา */
+.panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 28px 20px;
+    min-width: 0;
+}
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--holo-2); }
+.title { margin-top: 2px; font-size: 28px; font-weight: 800; line-height: 1.2; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chips:empty { display: none; }
+.chip {
+    padding: 3px 10px;
+    border: 1px solid var(--holo-3);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--text-2);
+}
+.chip.warn { border-color: var(--wound-2); color: #ffb3ad; }
+.chip.ok { border-color: rgba(143, 227, 154, 0.4); color: var(--ok); }
+
+.filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--holo-3);
+    font-size: 13px;
+    color: var(--text-3);
+}
+.filter-label { font-weight: 600; color: var(--text-2); }
+.link {
+    background: none;
+    border: 1px solid var(--holo-3);
+    border-radius: 4px;
+    color: var(--text-2);
+    width: 20px;
+    height: 20px;
+    line-height: 16px;
+    cursor: pointer;
+}
+.link:hover { color: var(--text); border-color: var(--holo-2); }
+
+.list { flex: 1; list-style: none; overflow-y: auto; margin-top: 4px; }
+.list::-webkit-scrollbar { width: 6px; }
+.list::-webkit-scrollbar-thumb { background: var(--holo-3); border-radius: 3px; }
+.item {
+    display: grid;
+    grid-template-columns: 10px 1fr auto;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--holo-4);
+    cursor: pointer;
+}
+.item:hover { background: var(--holo-4); }
+.item .dot { width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--wound); box-shadow: 0 0 8px var(--wound); }
+.item b { display: block; font-size: 15px; font-weight: 600; }
+.item small { display: block; margin-top: 2px; font-size: 12px; color: var(--text-3); }
+.item .count { font-size: 13px; font-weight: 700; color: #ffb3ad; padding-top: 2px; }
+.empty { flex: 1; padding-top: 28px; font-size: 15px; color: var(--text-3); }
+
+.foot { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 14px; }
+.treat-actions { display: flex; gap: 10px; }
+.treat {
+    flex: 1;
+    height: 46px;
+    border: 1px solid var(--holo);
+    border-radius: 4px;
+    background: rgba(127, 227, 242, 0.14);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 140ms ease;
+}
+.treat:hover:not(:disabled) { background: rgba(127, 227, 242, 0.28); }
+.treat:disabled { border-color: var(--holo-3); background: transparent; color: var(--text-3); cursor: default; }
+.treat-hint { font-size: 13px; color: var(--text-3); text-align: center; min-height: 18px; }
+.treat-hint:empty { display: none; }
+.hint { align-self: flex-end; font-size: 12px; color: var(--text-3); }
+
+/* ---------------------------------------------------------------- มินิเกม */
+.game-hint { margin-top: 8px; font-size: 14px; color: var(--text-2); }
+.rounds { display: flex; gap: 8px; margin-top: 24px; }
+.rounds i {
+    width: 26px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--holo-3);
+}
+.rounds i.done { background: var(--ok); box-shadow: 0 0 8px rgba(143, 227, 154, 0.6); }
+.rounds i.now { background: var(--holo); }
+
+.arm {
+    position: relative;
+    height: 120px;
+    margin-top: 36px;
+    border: 1px solid var(--holo-3);
+    border-radius: 60px;
+    overflow: hidden;
+    cursor: crosshair;
+}
+.skin {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(127, 227, 242, 0.06), rgba(127, 227, 242, 0.14) 50%, rgba(127, 227, 242, 0.06));
+}
+.vein {
+    position: absolute;
+    top: 46%;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 7px;
+    background: rgba(255, 95, 86, 0.5);
+    box-shadow: 0 0 14px rgba(255, 95, 86, 0.6);
+}
+.needle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+}
+.needle i {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: -1px;
+    width: 3px;
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+}
+.arm.hit .vein { background: rgba(143, 227, 154, 0.7); box-shadow: 0 0 18px rgba(143, 227, 154, 0.8); }
+.arm.miss { animation: shake 320ms ease; border-color: var(--wound); }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* เย็บแผล */
+.stitch {
+    position: relative;
+    height: 170px;
+    margin-top: 28px;
+    border: 1px solid var(--holo-3);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: crosshair;
+}
+.stitch.miss { animation: shake 320ms ease; border-color: var(--wound); }
+.stitch-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stitch-svg .cut {
+    fill: none;
+    stroke: var(--wound);
+    stroke-width: 4;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 4px rgba(255, 95, 86, 0.7));
+}
+.stitch-svg line {
+    stroke: #f4f1e8;
+    stroke-width: 2;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+.sp {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    border: 1px dashed var(--holo-2);
+}
+.sp.active { border: 2px solid #fff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.8); }
+.sp.done { border: none; background: var(--ok); box-shadow: 0 0 8px rgba(143, 227, 154, 0.7); }
+.sp .ring {
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--holo);
+    border-radius: 50%;
+    display: none;
+}
+.sp.active .ring { display: block; }
+.sp.active .ring.good { border-color: var(--ok); }
+
+/* ล้างแผล */
+.clean { cursor: grab; }
+.clean:active { cursor: grabbing; }
+.dirt {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    margin: -27px 0 0 -27px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 45% 40%, rgba(120, 88, 52, 0.95), rgba(84, 60, 34, 0.85) 55%, rgba(84, 60, 34, 0) 72%);
+    pointer-events: none;
+    transition: opacity 80ms linear;
+}
+
+/* พันแผล */
+.band {
+    position: relative;
+    height: 64px;
+    margin-top: 40px;
+    border: 1px solid var(--holo-3);
+    border-radius: 8px;
+    overflow: hidden;
+    background: repeating-linear-gradient(-45deg, rgba(244, 241, 232, 0.05) 0 10px, transparent 10px 20px);
+    cursor: pointer;
+}
+.band-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(143, 227, 154, 0.22);
+    border-left: 2px solid var(--ok);
+    border-right: 2px solid var(--ok);
+}
+.band-fill {
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 0;
+    width: 0;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(90deg, rgba(244, 241, 232, 0.5), #f4f1e8);
+    box-shadow: 0 0 10px rgba(244, 241, 232, 0.5);
+}
+.band.hit .band-zone { background: rgba(143, 227, 154, 0.5); }
+.band.miss { animation: shake 320ms ease; border-color: var(--wound); }
+.band-label {
+    position: absolute;
+    right: 10px;
+    bottom: 4px;
+    font-size: 12px;
+    color: var(--text-3);
+}
+
+.timebar { height: 3px; margin-top: 18px; background: var(--holo-4); border-radius: 2px; overflow: hidden; }
+.timebar span { display: block; height: 100%; width: 100%; background: var(--holo-2); transform-origin: left; }
+.game-result { margin-top: 18px; min-height: 26px; font-size: 18px; font-weight: 700; }
+.game-result.ok { color: var(--ok); }
+.game-result.fail { color: var(--wound); }
+.game .foot { margin-top: auto; }

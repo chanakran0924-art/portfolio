@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Progress Bar Preview</title>
+    <!-- ไฟล์นี้ใช้พรีวิวตอนพัฒนาเท่านั้น ไม่ได้อยู่ใน fxmanifest -->
+    <link id="main-style" rel="stylesheet" href="style.css">
+    <style>
+        html, body {
+            background:
+                radial-gradient(ellipse at 50% 40%, #6b5236 0%, #2b2118 55%, #0d0a07 100%) !important;
+        }
+        .dev-panel {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 100;
+            display: grid;
+            gap: 8px;
+            width: min(300px, calc(100vw - 32px));
+            padding: 12px;
+            color: #eee;
+            font: 13px "Segoe UI", sans-serif;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #555;
+            border-radius: 6px;
+        }
+        .dev-panel label { display: grid; gap: 3px; }
+        .dev-panel input { padding: 4px 6px; color: #111; }
+        .dev-panel .row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .dev-panel button { flex: 1; padding: 6px; cursor: pointer; }
+        .dev-panel small { color: #aaa; }
+    </style>
+</head>
+<body>
+    <main id="progress" class="progress" aria-hidden="true">
+        <div class="progress-ring">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="progress-ring-track" cx="50" cy="50" r="42" pathLength="100"></circle>
+                <circle id="progress-fill" class="progress-ring-fill" cx="50" cy="50" r="42" pathLength="100"></circle>
+            </svg>
+            <span id="progress-percent" class="progress-percent">0%</span>
+        </div>
+        <p id="progress-label" class="progress-label"></p>
+    </main>
+
+    <section class="dev-panel">
+        <strong>b_progressbar preview</strong>
+        <label>ข้อความ <input id="dev-label" value="กำลังขุดแร่..."></label>
+        <label>เวลา (ms) <input id="dev-duration" type="number" value="10000" step="500"></label>
+        <label>ระยะจากขอบล่าง (vh) <input id="dev-bottom" type="number" value="14"></label>
+        <label>ขนาดวงกลม (px) <input id="dev-size" type="number" value="60"></label>
+        <label><span><input id="dev-percent" type="checkbox" checked> แสดงเปอร์เซ็นต์</span></label>
+        <label><span><input id="dev-loop" type="checkbox" checked> วนซ้ำ (แบบขุดแร่)</span></label>
+        <div class="row">
+            <button id="dev-start">Start</button>
+            <button id="dev-stop">Stop</button>
+        </div>
+        <small id="dev-status">แก้ style.css / app.js แล้วเซฟ หน้านี้จะอัปเดตเอง</small>
+    </section>
+
+    <script src="app.js"></script>
+    <script>
+        const $ = (id) => document.getElementById(id);
+        let nextId = 0;
+        let loopTimer = null;
+
+        function post(data) {
+            window.postMessage(data, "*");
+        }
+
+        function configure() {
+            post({
+                action: "configure",
+                bottomOffsetPercent: Number($("dev-bottom").value),
+                size: Number($("dev-size").value),
+                showPercent: $("dev-percent").checked
+            });
+        }
+
+        function startBar() {
+            clearTimeout(loopTimer);
+            const id = ++nextId;
+            const duration = Number($("dev-duration").value) || 1000;
+            post({ action: "start", id, label: $("dev-label").value, duration });
+            loopTimer = setTimeout(() => {
+                if ($("dev-loop").checked) {
+                    startBar();
+                } else {
+                    post({ action: "stop", id });
+                }
+            }, duration);
+        }
+
+        $("dev-start").onclick = startBar;
+        $("dev-stop").onclick = () => {
+            clearTimeout(loopTimer);
+            post({ action: "stop" });
+        };
+        ["dev-bottom", "dev-size", "dev-percent"].forEach((id) => $(id).addEventListener("input", configure));
+
+        configure();
+        startBar();
+
+        // live reload: CSS เปลี่ยนแค่สไตล์, JS เปลี่ยนรีโหลดทั้งหน้า
+        const last = {};
+        async function watch(file, onChange) {
+            try {
+                const text = await (await fetch(`${file}?t=${Date.now()}`, { cache: "no-store" })).text();
+                if (last[file] !== undefined && last[file] !== text) {
+                    onChange();
+                }
+                last[file] = text;
+            } catch (e) {}
+        }
+        setInterval(() => {
+            watch("style.css", () => {
+                $("main-style").href = `style.css?t=${Date.now()}`;
+                $("dev-status").textContent = `อัปเดต style.css ${new Date().toLocaleTimeString()}`;
+            });
+            watch("app.js", () => location.reload());
+            watch("preview.html", () => location.reload());
+        }, 800);
+    </script>
+</body>
+</html>

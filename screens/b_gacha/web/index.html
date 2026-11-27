@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>b_gacha</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="gacha" class="gacha" aria-hidden="true">
+        <div class="panel" role="dialog" aria-labelledby="gacha-title">
+            <header class="head">
+                <div>
+                    <h1 id="gacha-title">กล่องสุ่มจากเจ้าเมือง</h1>
+                </div>
+                <div class="count">มีอยู่ <b id="box-count">0</b> กล่อง</div>
+            </header>
+
+            <div class="reel">
+                <div class="reel-marker"></div>
+                <div id="track" class="track"></div>
+            </div>
+
+            <section class="pool">
+                <div class="pool-title">ของที่มีโอกาสได้</div>
+                <div id="pool" class="pool-grid"></div>
+            </section>
+
+            <footer class="actions">
+                <div class="bulk">
+                    <div class="stepper">
+                        <button id="qty-minus" type="button" aria-label="ลด">−</button>
+                        <input id="qty" type="number" min="1" value="1" inputmode="numeric" aria-label="จำนวนกล่อง">
+                        <button id="qty-plus" type="button" aria-label="เพิ่ม">+</button>
+                    </div>
+                    <button id="btn-bulk" class="btn ghost" type="button">เปิด 1 กล่อง</button>
+                    <button id="btn-all" class="btn ghost" type="button">เปิดทั้งหมด</button>
+                </div>
+                <button id="btn-close" class="btn ghost" type="button">ปิด <kbd>Esc</kbd></button>
+                <button id="btn-spin" class="btn primary" type="button">เปิดกล่อง <kbd>Space</kbd></button>
+            </footer>
+
+            <div id="result" class="result" hidden>
+                <div class="result-card">
+                    <div id="result-title" class="result-title">ได้รับ</div>
+                    <div id="result-tile" class="result-tile"></div>
+                    <div class="result-actions">
+                        <button id="btn-result-close" class="btn ghost" type="button">ปิด</button>
+                        <button id="btn-again" class="btn primary" type="button">เปิดอีก</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

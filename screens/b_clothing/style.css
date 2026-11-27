@@ -1,0 +1,703 @@
+:root {
+    --bg: rgba(10, 10, 10, 0.88);
+    --surface: rgba(255, 255, 255, 0.05);
+    --surface-hover: rgba(255, 255, 255, 0.1);
+    --line: rgba(255, 255, 255, 0.07);
+    --line-strong: rgba(255, 255, 255, 0.3);
+    --text: #f4f4f4;
+    --soft: rgba(255, 255, 255, 0.7);
+    --muted: rgba(255, 255, 255, 0.4);
+    --invert-bg: #f4f4f4;
+    --invert-text: #0a0a0a;
+    --radius: 6px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    color: var(--text);
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+    display: none !important;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s, opacity 0.12s;
+}
+
+#drag-area {
+    position: fixed;
+    inset: 0;
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.panel {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+/* as tall as its content, up to 90vh: the list scrolls inside after that */
+#browser {
+    top: 5vh;
+    left: 3vw;
+    width: 360px;
+    max-height: 90vh;
+}
+
+#categories,
+#editor {
+    min-height: 0; /* lets the list shrink and scroll inside the panel */
+}
+
+#cart {
+    top: 5vh;
+    right: 3vw;
+    width: 270px;
+    padding: 22px;
+}
+
+#dye-panel {
+    right: 3vw;
+    bottom: 5vh;
+    width: 270px;
+    max-height: 50vh;
+    padding: 18px 22px 22px;
+    display: block;
+}
+
+.scroll,
+#models {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.scroll::-webkit-scrollbar,
+#models::-webkit-scrollbar {
+    width: 3px;
+}
+
+.scroll::-webkit-scrollbar-thumb,
+#models::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+}
+
+/* ---------------------------------------------------------------- header */
+
+header {
+    padding: 22px 22px 14px;
+}
+
+.brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+h1 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#shop-name {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+#tabs {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    margin-bottom: 12px;
+    background: var(--surface);
+    border-radius: var(--radius);
+}
+
+#tabs button {
+    flex: 1;
+    padding: 7px 2px;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+#tabs button:hover {
+    color: var(--text);
+}
+
+#tabs button.active {
+    background: var(--invert-bg);
+    color: var(--invert-text);
+    font-weight: 600;
+}
+
+#groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+#groups button {
+    padding: 6px 12px;
+    background: none;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+#groups button:hover {
+    color: var(--text);
+    border-color: var(--text);
+}
+
+/* outlined, so it does not compete with the filled tab above */
+#groups button.active {
+    background: var(--surface-hover);
+    border-color: var(--text);
+    color: var(--text);
+}
+
+#search {
+    width: 100%;
+    padding: 9px 12px;
+    background: var(--surface);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+#search::placeholder {
+    color: var(--muted);
+}
+
+#search:focus {
+    border-color: var(--line-strong);
+}
+
+/* ---------------------------------------------------------------- category list */
+
+#categories {
+    flex: 1;
+    padding: 0 12px 16px;
+}
+
+.row {
+    padding: 6px 10px;
+    border-left: 2px solid transparent;
+    border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.row + .row {
+    margin-top: 2px;
+}
+
+.row:hover {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.row.active {
+    border-left-color: var(--text);
+    background: var(--surface);
+}
+
+.row-main {
+    display: grid;
+    grid-template-columns: 1fr auto 22px;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+}
+
+.row-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 14px;
+    text-align: left;
+}
+
+.row-label:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--muted);
+}
+
+.tag {
+    font-size: 10px;
+    color: var(--muted);
+    padding: 1px 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+}
+
+.nav button {
+    width: 26px;
+    height: 26px;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    color: var(--soft);
+    font-size: 16px;
+    line-height: 1;
+}
+
+.nav button:hover {
+    background: var(--invert-bg);
+    color: var(--invert-text);
+}
+
+.nav-value {
+    min-width: 62px;
+    text-align: center;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.nav-value small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.nav.small button {
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+}
+
+.nav.small .nav-value {
+    min-width: 46px;
+    font-size: 12px;
+}
+
+/* dye button: a small half black / half white circle, filled white once dyed */
+.dye-dot {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: linear-gradient(90deg, var(--text) 50%, transparent 50%);
+    opacity: 0.55;
+}
+
+.dye-dot:hover,
+.dye-dot.open {
+    opacity: 1;
+}
+
+.dye-dot.on {
+    background: var(--text);
+}
+
+.dye-dot.open {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+}
+
+.dye-dot.placeholder {
+    visibility: hidden;
+}
+
+.row-extra {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: -2px 32px 4px 0;
+}
+
+.row-sub {
+    min-width: 0;
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.empty {
+    padding: 20px 10px;
+}
+
+/* ---------------------------------------------------------------- editor (full grid of one category) */
+
+#editor {
+    flex: 1;
+    padding: 0 22px 22px;
+}
+
+.link {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.link:hover {
+    color: var(--text);
+}
+
+#back {
+    margin: 4px 0 12px;
+}
+
+.editor-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+h2 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 20px 0 8px;
+}
+
+h4 {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    margin: 14px 0 6px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 4px;
+}
+
+#models {
+    max-height: 34vh;
+    padding-right: 4px;
+}
+
+.grid.small {
+    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+}
+
+.grid.labels {
+    grid-template-columns: 1fr;
+    gap: 2px;
+}
+
+.tile {
+    min-height: 34px;
+    padding: 6px;
+    background: var(--surface);
+    border: none;
+    border-radius: 4px;
+    color: var(--soft);
+    font-size: 12px;
+    text-align: center;
+}
+
+.grid.labels .tile {
+    text-align: left;
+    padding: 9px 12px;
+}
+
+.tile:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.tile.selected {
+    background: var(--invert-bg);
+    color: var(--invert-text);
+    font-weight: 600;
+}
+
+.tile.owned::after {
+    content: "  · ใส่อยู่";
+    font-size: 10px;
+    opacity: 0.6;
+}
+
+#remove {
+    width: 100%;
+    margin-top: 22px;
+}
+
+/* ---------------------------------------------------------------- dye */
+
+.dye-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.dye-panel-head h2 {
+    font-size: 15px;
+}
+
+.dye-panel-head .link {
+    font-size: 14px;
+}
+
+#dye-panel #dye-block > h3:first-child {
+    margin-top: 4px;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 14px;
+}
+
+.chips button {
+    padding: 5px 10px;
+    background: var(--surface);
+    border: none;
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.chips button:hover {
+    color: var(--text);
+}
+
+.chips button.selected {
+    background: var(--invert-bg);
+    color: var(--invert-text);
+}
+
+.slider {
+    display: grid;
+    grid-template-columns: 52px 1fr 28px;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.slider span {
+    text-align: right;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 2px;
+    background: var(--line-strong);
+    border-radius: 2px;
+    outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--text);
+    cursor: pointer;
+}
+
+#dye-controls.disabled {
+    opacity: 0.25;
+    pointer-events: none;
+}
+
+.dye-tools {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.dye-tools button {
+    flex: 1;
+    padding: 7px;
+    font-size: 12px;
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+#buy, .secondary {
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+}
+
+#buy {
+    background: var(--invert-bg);
+    border: none;
+    color: var(--invert-text);
+    font-weight: 600;
+}
+
+#buy:hover {
+    background: #ffffff;
+}
+
+#buy:disabled {
+    opacity: 0.4;
+}
+
+.secondary {
+    background: none;
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+}
+
+.secondary:hover {
+    border-color: var(--text);
+}
+
+.secondary:disabled {
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- cart */
+
+#cart h2 {
+    margin-bottom: 8px;
+}
+
+#cart-lines {
+    list-style: none;
+    max-height: 18vh; /* leaves room for the dye panel under the cart */
+}
+
+#cart-lines li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+}
+
+#cart-lines li > span:last-child {
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+}
+
+#cart-lines .detail {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+#cart-empty {
+    padding: 6px 0 4px;
+}
+
+.focus {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    margin: 16px 0;
+    background: var(--surface);
+    border-radius: var(--radius);
+}
+
+.focus button {
+    flex: 1;
+    padding: 6px;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.focus button:hover {
+    color: var(--text);
+}
+
+.focus button.active {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.camera-sliders {
+    margin: -6px 0 14px;
+}
+
+.camera-sliders .slider {
+    grid-template-columns: 52px 1fr;
+}
+
+.total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.total strong {
+    font-size: 26px;
+    font-weight: 300;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 6px;
+}
+
+.hint {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 10px;
+    text-align: center;
+}

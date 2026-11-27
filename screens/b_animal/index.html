@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ชาวไร่</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="prompt" class="prompt" aria-hidden="true">
+        กด <span>G</span> เพื่อคุย
+    </div>
+
+    <div id="pig-action-toast" class="pig-action-toast" aria-hidden="true" role="status"></div>
+
+    <aside id="pig-status" class="pig-status" aria-hidden="true">
+        <div class="pig-status-header">
+            <span id="pig-status-icon" class="pig-status-icon" aria-hidden="true">🐖</span>
+            <div>
+                <strong id="pig-status-name">หมู</strong>
+            </div>
+        </div>
+        <div class="pig-status-bars">
+            <div class="pig-status-row"><span>เติบโต</span><div class="pig-status-track"><span id="pig-growth-bar"></span></div><strong id="pig-growth-value">0%</strong></div>
+            <div class="pig-status-row"><span>เลือด</span><div class="pig-status-track"><span id="pig-blood-bar"></span></div><strong id="pig-blood-value">100%</strong></div>
+            <div class="pig-status-row"><span>ความหิว</span><div class="pig-status-track"><span id="pig-hunger-bar"></span></div><strong id="pig-hunger-value">100%</strong></div>
+            <div class="pig-status-row"><span>ความสะอาด</span><div class="pig-status-track"><span id="pig-happiness-bar"></span></div><strong id="pig-happiness-value">100%</strong></div>
+            <div class="pig-status-row"><span>สุขภาพ</span><div class="pig-status-track"><span id="pig-health-bar"></span></div><strong id="pig-health-value">100%</strong></div>
+        </div>
+        <div id="pig-care-actions" class="pig-status-actions">
+            <span class="pig-status-action"><kbd>J</kbd> ให้อาหาร</span>
+            <span class="pig-status-action"><kbd>U</kbd> วัคซีน</span>
+            <span class="pig-status-action"><kbd>K</kbd> ฟองน้ำ</span>
+        </div>
+        <div id="pig-theft-action" class="pig-status-actions pig-status-controls" aria-hidden="true" hidden>
+            <span class="pig-status-action"><kbd>K ค้าง 1.5 วิ</kbd> ขโมย</span>
+        </div>
+        <div id="pig-control-prompt" class="pig-status-actions pig-status-controls" aria-hidden="true">
+            <span class="pig-status-action"><kbd>G</kbd> <span id="pig-roam-label">ปล่อยเดินเล่น</span></span>
+            <span class="pig-status-action"><kbd>SPACE</kbd> <span id="pig-follow-label">ให้หมูเดินตาม</span></span>
+            <span id="pig-sale-action" class="pig-status-action" hidden><kbd>S</kbd> ขายหมู (โตเต็มวัยในวงขาย)</span>
+        </div>
+    </aside>
+
+    <main id="dialog" class="dialog" aria-hidden="true">
+        <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="title">
+            <button id="close-dialog" class="screen-close" type="button" aria-label="ปิดหน้าต่าง">×</button>
+            <div id="confirmation-view" class="dialog-view message-panel">
+                <header class="message-header">
+                    <div>
+                        <div class="eyebrow">ชาวไร่</div>
+                        <h1 id="title">ร้านชาวไร่</h1>
+                    </div>
+                </header>
+                <p>ต้องการซื้อสัตว์หรือจัดการสัตว์ในคลัง?</p>
+                <div class="dialog-actions" role="group" aria-label="เลือกรายการ">
+                    <button class="choice-button primary" type="button" data-answer="yes">ซื้อสัตว์</button>
+                    <button class="choice-button" type="button" data-action="open-storage">คลังสัตว์</button>
+                    <button class="choice-button" type="button" data-answer="no">ไม่ใช่</button>
+                </div>
+            </div>
+            <div id="shop-view" class="dialog-view message-panel shop-view" hidden>
+                <button class="back-button" type="button" data-action="back">‹ <span>กลับ</span></button>
+                <div class="eyebrow">ร้านค้าฟาร์ม</div>
+                <h1 id="shop-animal-name">ซื้อสัตว์</h1>
+                <p id="shop-intro" class="shop-intro">เลือกสัตว์ที่ต้องการเลี้ยงในฟาร์ม</p>
+
+                <div class="animal-options" role="group" aria-label="เลือกชนิดสัตว์">
+                    <button class="animal-option selected" type="button" data-animal-choice="pig" aria-pressed="true">
+                        <span class="animal-icon" aria-hidden="true">
+                            <svg viewBox="0 0 64 48">
+                                <path d="M15 17 8 8l14 4q8-5 19 0l13-4-5 12q3 7-1 14l-8 5H20l-8-6q-2-8 3-16Z" fill="#d6d2c8" stroke="#181817" stroke-width="3" stroke-linejoin="round"/>
+                                <path d="m13 21-9-4 3 12 10-2m34-6 9-4-3 12-10-2" fill="#aaa69d" stroke="#181817" stroke-width="3" stroke-linejoin="round"/>
+                                <circle cx="25" cy="22" r="2" fill="#181817"/><circle cx="41" cy="22" r="2" fill="#181817"/>
+                                <ellipse cx="33" cy="30" rx="8" ry="5" fill="#8c8981" stroke="#181817" stroke-width="2"/>
+                                <circle cx="30" cy="30" r="1.4" fill="#181817"/><circle cx="36" cy="30" r="1.4" fill="#181817"/>
+                                <path d="M22 37v7m20-7v7" stroke="#181817" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <span class="animal-option-copy">
+                            <span class="animal-option-name">ลูกหมู</span>
+                            <span class="animal-option-kind">หมูเลี้ยงในฟาร์ม</span>
+                        </span>
+                        <span class="animal-price" data-animal-price="pig">2$</span>
+                    </button>
+                    <button class="animal-option" type="button" data-animal-choice="cow" aria-pressed="false">
+                        <span class="animal-icon" aria-hidden="true">🐄</span>
+                        <span class="animal-option-copy">
+                            <span class="animal-option-name">ลูกวัว</span>
+                            <span class="animal-option-kind">วัวเลี้ยงในฟาร์ม</span>
+                        </span>
+                        <span class="animal-price" data-animal-price="cow">10$</span>
+                    </button>
+                </div>
+
+                <div class="quantity-row">
+                    <label id="quantity-label" for="pig-quantity">จำนวนหมู</label>
+                    <input id="pig-quantity" type="number" min="1" max="5" step="1" value="1">
+                </div>
+
+                <div class="animal-details" aria-live="polite">
+                    <div>
+                        <span class="detail-label">สัตว์ที่เลือก</span>
+                        <strong id="shop-animal-selected">ลูกหมู</strong>
+                    </div>
+                    <span class="price-placeholder" id="payment-description">ชำระด้วยเงิน 2$</span>
+                </div>
+                <p id="purchase-status" class="purchase-status" role="status" aria-live="polite"></p>
+                <button id="purchase-pig" class="choice-button primary purchase-button" type="button">ซื้อหมู 1 ตัว — 2$</button>
+            </div>
+            <div id="pig-storage-view" class="dialog-view message-panel pig-storage-view" hidden>
+                <button class="back-button" type="button" data-action="storage-back">‹ <span>กลับ</span></button>
+                <div id="storage-eyebrow" class="eyebrow">ฟาร์มของคุณ</div>
+                <h1 id="storage-title">คลังสัตว์</h1>
+                <p id="storage-description" class="shop-intro">จัดการหมูและวัวในฟาร์มของคุณ</p>
+                <div class="storage-counts" aria-live="polite">
+                    <div><span>สัตว์ทั้งหมดในฟาร์ม</span><strong id="stored-animal-count">0 / 10</strong></div>
+                    <div><span>สัตว์อยู่นอกคอก (รวม)</span><strong id="active-animal-count">0 / 5</strong></div>
+                </div>
+                <div class="pig-list-heading">
+                    <h2 id="storage-list-heading">สัตว์ในฟาร์มของคุณ</h2>
+                    <span id="pig-list-total">0 ตัว</span>
+                </div>
+                <p id="pig-list-empty" class="pig-list-empty">ยังไม่มีสัตว์ในคลัง</p>
+                <ul id="pig-list" class="pig-list" aria-live="polite"></ul>
+                <p id="pig-storage-status" class="purchase-status" role="status" aria-live="polite"></p>
+            </div>
+            <div id="zone-admin-view" class="dialog-view message-panel zone-admin-view" hidden>
+                <div class="eyebrow">ADMIN • STEAM HEX</div>
+                <h1>จัดการโซนหมู</h1>
+                <p class="shop-intro">กำหนดโซนสปาวน์และโซนเดินเล่นแยกกัน ใช้ปุ่มเดินในเกมไปตามขอบเขตแล้วเพิ่มมุมอย่างน้อย 3 มุม</p>
+
+                <label class="zone-name-label" for="zone-type">ประเภทโซน</label>
+                <select id="zone-type" class="zone-name-input">
+                    <option value="spawn">โซนสปาวน์หมู</option>
+                    <option value="play">โซนเดินเล่น</option>
+                </select>
+
+                <label class="zone-name-label" for="zone-name">ชื่อโซน</label>
+                <input id="zone-name" class="zone-name-input" type="text" maxlength="48" placeholder="เช่น ฟาร์มหลัก">
+
+                <div class="zone-admin-actions">
+                    <button id="add-zone-point" class="choice-button" type="button">เพิ่มมุม ณ ตำแหน่งปัจจุบัน</button>
+                    <button id="undo-zone-point" class="choice-button" type="button">ย้อนมุมล่าสุด</button>
+                    <button id="save-pig-zone" class="choice-button primary" type="button">บันทึกโซนสปาวน์</button>
+                </div>
+                <p id="zone-admin-status" class="purchase-status" role="status" aria-live="polite"></p>
+
+                <div class="zone-admin-section">
+                    <h2>มุมของโซนใหม่</h2>
+                    <ol id="zone-draft-points" class="zone-list"></ol>
+                </div>
+                <div class="zone-admin-section">
+                    <h2 id="saved-zone-heading">โซนสปาวน์ที่บันทึกไว้</h2>
+                    <ul id="saved-pig-zones" class="zone-list"></ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

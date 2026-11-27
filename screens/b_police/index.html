@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>b_police</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&family=Noto+Serif+Thai:wght@500;700;800&family=Cormorant+SC:wght@500&family=Rye&family=Alfa+Slab+One&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="panel" class="panel hidden" aria-live="polite">
+        <header class="panel-header">
+            <span id="eyebrow" class="eyebrow">ข้อหา</span>
+            <h1 id="title">จัดการข้อหา</h1>
+            <div class="rule"><span></span></div>
+        </header>
+
+        <!-- list view -->
+        <section id="list-view" class="view">
+            <div class="toolbar">
+                <input id="search" class="search" type="text" placeholder="ค้นหาข้อหา..." autocomplete="off" maxlength="40">
+                <button id="new-charge" class="btn btn-ghost" type="button">+ สร้างข้อหา</button>
+            </div>
+            <div id="list" class="list"></div>
+            <p id="empty" class="empty hidden">ยังไม่มีข้อหา กด "+ สร้างข้อหา" เพื่อเพิ่ม</p>
+
+            <div id="confirm" class="confirm hidden">
+                <div class="confirm-text">
+                    <span class="confirm-label" id="confirm-label"></span>
+                    <span class="confirm-detail" id="confirm-detail"></span>
+                </div>
+                <button id="confirm-apply" class="btn btn-primary" type="button">ตั้งข้อหา</button>
+            </div>
+        </section>
+
+        <!-- create / edit view -->
+        <section id="form-view" class="view hidden">
+            <form id="form" class="form" autocomplete="off">
+                <label class="field">
+                    <span class="field-label">ชื่อข้อหา</span>
+                    <input id="f-label" type="text" maxlength="40" placeholder="เช่น ปล้นธนาคาร" required>
+                </label>
+                <div class="field-row">
+                    <label class="field">
+                        <span class="field-label">ค่าปรับ ($)</span>
+                        <input id="f-fine" type="number" min="0" step="1" value="0" inputmode="numeric">
+                        <span class="field-hint" id="hint-fine"></span>
+                    </label>
+                    <label class="field">
+                        <span class="field-label">จำคุก (นาที)</span>
+                        <input id="f-jail" type="number" min="0" step="1" value="0" inputmode="numeric">
+                        <span class="field-hint" id="hint-jail"></span>
+                    </label>
+                </div>
+                <p class="form-note">ใส่ 0 ช่องที่ไม่ใช้ · มีจำคุก = ส่งเข้าคุกทันทีเมื่อตั้งข้อหา</p>
+                <p id="form-error" class="form-error hidden"></p>
+                <div class="form-actions">
+                    <button id="form-cancel" class="btn btn-ghost" type="button">ยกเลิก</button>
+                    <button id="form-save" class="btn btn-primary" type="submit">บันทึก</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- wanted poster form (preview shows on the right) -->
+        <section id="wanted-view" class="view hidden">
+            <form id="wanted-form" class="form" autocomplete="off">
+                <label class="field">
+                    <span class="field-label">ข้อหา</span>
+                    <input id="w-reason" type="text" maxlength="60" placeholder="เช่น ปล้นรถไฟ ยิงนายอำเภอ" required>
+                </label>
+                <label class="field">
+                    <span class="field-label">ค่าหัว ($)</span>
+                    <input id="w-reward" type="number" min="0" step="1" value="100" inputmode="numeric">
+                    <span class="field-hint" id="hint-reward"></span>
+                </label>
+                <label class="field" id="w-photo-field">
+                    <span class="field-label">ลิงก์รูปหน้า (ไม่บังคับ)</span>
+                    <input id="w-photo" type="text" maxlength="300" placeholder="https://...png / jpg">
+                    <span class="field-hint">ไม่ใส่ = ใช้รูปวาดเงาคน</span>
+                </label>
+                <p class="form-note">ใบประกาศจะขึ้นกลางขวาจอของทุกคน · ดูตัวอย่างด้านขวา</p>
+                <p id="wanted-error" class="form-error hidden"></p>
+                <div class="form-actions">
+                    <button id="wanted-cancel" class="btn btn-ghost" type="button">ยกเลิก</button>
+                    <button class="btn btn-primary" type="submit">ออกประกาศจับ</button>
+                </div>
+            </form>
+        </section>
+
+        <footer class="panel-footer">
+            <span id="status" class="status"></span>
+            <button id="close" class="close" type="button"><kbd>ESC</kbd>ปิด</button>
+        </footer>
+    </main>
+
+    <!-- wanted poster, right side of the screen (everyone sees it) -->
+    <aside id="poster" class="poster hidden" aria-live="polite">
+        <div class="style-wanted">
+            <div class="wp-paper"></div>
+            <div class="wp-head">WANTED</div>
+            <div class="wp-photo">
+                <img id="poster-img" alt="">
+                <svg id="poster-sil" class="wp-sil" viewBox="0 0 120 120" aria-hidden="true">
+                    <path d="M30 46c2-10 8-16 30-16s28 6 30 16c6 1 12 3 14 6-8 3-22 4-44 4s-36-1-44-4c2-3 8-5 14-6z"/>
+                    <path d="M44 56c0 14 7 26 16 26s16-12 16-26z"/>
+                    <path d="M22 120c2-20 16-32 38-32s36 12 38 32z"/>
+                </svg>
+            </div>
+            <div class="wp-name" id="poster-name"></div>
+            <div class="wp-reason"><span>ข้อหา</span> <span id="poster-reason" class="wp-value"></span></div>
+            <div class="wp-reward"><span>ค่าหัว</span><b id="poster-reward"></b></div>
+            <div class="wp-dead">DEAD OR ALIVE</div>
+            <div class="wp-foot" id="poster-officer"></div>
+        </div>
+    </aside>
+
+    <!-- poster textures: torn / burnt paper edge (wp-rough) and worn ink (wp-ink), same as b_textscene -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="wp-rough" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="7" result="t"/>
+            <feDisplacementMap in="SourceGraphic" in2="t" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="wp-ink" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="3" seed="3" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.15" result="m"/>
+            <feComposite in="SourceGraphic" in2="m" operator="in"/>
+        </filter>
+    </svg>
+    <script src="app.js"></script>
+</body>
+</html>

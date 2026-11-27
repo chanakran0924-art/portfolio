@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RedM Chat</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Cormorant+SC:wght@500&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="overhead-layer" aria-live="polite"></div>
+    <main class="chat" aria-label="RedM chat">
+        <section class="messages" id="messages" aria-live="polite" aria-label="Messages"></section>
+
+        <section class="quick-phrases" aria-label="Saved phrases">
+            <div class="quick-phrases__header">
+                <span class="quick-phrases__title">QUICK PHRASES</span>
+                <nav class="quick-phrases__pages" aria-label="Phrase pages">
+                    <button type="button" data-phrase-page="0" aria-pressed="true">1</button>
+                    <button type="button" data-phrase-page="1" aria-pressed="false">2</button>
+                    <button type="button" data-phrase-page="2" aria-pressed="false">3</button>
+                </nav>
+            </div>
+            <div class="quick-phrases__slots" id="quick-phrase-slots"></div>
+            <div class="quick-phrase-editor" id="quick-phrase-editor" hidden>
+                <input id="quick-phrase-input" type="text" maxlength="180" aria-label="Saved phrase">
+                <button type="button" id="save-quick-phrase">SAVE</button>
+                <button type="button" id="cancel-quick-phrase">CANCEL</button>
+            </div>
+            <p class="quick-phrase-error" id="quick-phrase-error" role="alert"></p>
+        </section>
+
+        <form class="composer" id="composer">
+            <span class="composer__prompt" aria-hidden="true">&gt;</span>
+            <input
+                id="message-input"
+                type="text"
+                maxlength="190"
+                autocomplete="off"
+                placeholder="Say something to the town..."
+                aria-label="Type a message"
+            >
+            <span class="key-hint" aria-hidden="true">ENTER <span>↵</span></span>
+        </form>
+        <p class="composer-error" id="composer-error" role="alert"></p>
+        <div class="chat-tools">
+            <nav class="command-buttons" aria-label="Chat commands">
+            <button type="button" data-command="/me ">ME</button>
+            <button type="button" data-command="/do ">DO</button>
+            <button type="button" data-command="/ooc ">OOC</button>
+            <button type="button" data-command="/roll">ROLL</button>
+            <button type="button" id="anonymous-toggle" aria-pressed="false">บุคคลปริศนา: ปิด</button>
+            </nav>
+
+            <div class="range-selector" role="group" aria-label="Message visibility distance">
+            <span class="range-selector__label">RANGE</span>
+            <button type="button" data-distance="1" aria-pressed="false">1M</button>
+            <button type="button" data-distance="5" aria-pressed="false">5M</button>
+            <button type="button" data-distance="10" aria-pressed="false">10M</button>
+            <button type="button" data-distance="15" aria-pressed="true">15M</button>
+            <button type="button" data-distance="30" aria-pressed="false">30M</button>
+            </div>
+        </div>
+        <footer class="chat__footer">
+            <span>Press <kbd>T</kbd> to chat <b>·</b> <kbd>ESC</kbd> to close</span>
+        </footer>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

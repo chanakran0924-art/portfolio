@@ -1,0 +1,503 @@
+@font-face {
+    font-family: "Noto Sans Thai";
+    src: url("fonts/NotoSansThai.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    font-family: "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    --paper: #f5f5f5;
+    --muted: #a3a3a3;
+    --gold: #ffffff;
+    --green: #ffffff;
+    --serif: "Times New Roman", Georgia, "Noto Sans Thai", serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: transparent !important;
+}
+
+.exp-root {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    display: flex;
+    width: min(340px, calc(100vw - 32px));
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -8px);
+    transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.exp-root.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.exp-card {
+    position: relative;
+    padding: 10px 14px 12px;
+    color: var(--paper);
+    background: rgba(8, 8, 8, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 6px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.exp-card.levelup {
+    border-color: var(--gold);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.55), 0 6px 22px rgba(0, 0, 0, 0.4);
+}
+
+.exp-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+
+.exp-label {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.exp-level {
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.exp-gain {
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 700;
+    animation: exp-pop 600ms ease;
+}
+
+.exp-levelup-text {
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    animation: exp-pop 600ms ease;
+}
+
+.exp-bar {
+    height: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.exp-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #8a8a8a, var(--gold));
+    border-radius: 4px;
+    transition: width 700ms ease;
+}
+
+.exp-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ---------------------------------------------------------------- skill tree (constellation) */
+.tree {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 55%, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.78) 60%, rgba(0, 0, 0, 0.9) 100%);
+    animation: tree-fade 220ms ease;
+    user-select: none;
+}
+
+.tree[hidden] {
+    display: none;
+}
+
+.tree-panel {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    color: var(--paper);
+}
+
+.tree-header {
+    position: relative;
+    padding: 22px 24px 6px;
+    text-align: center;
+}
+
+.tree-title-row {
+    display: flex;
+    justify-content: center;
+}
+
+.tree-title {
+    margin: 0;
+    color: #f2f2f2;
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+}
+
+.tree-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    font: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 150ms ease, border-color 150ms ease;
+}
+
+.tree-close:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.7);
+}
+
+/* เลเวล / หลอด EXP / แต้ม — วางตรงกลางล่างของครึ่งวงกลม (ตำแหน่งตั้งจาก app.js) */
+.tree-stats {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    display: flex;
+    width: 220px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-align: center;
+    transform: translate(-50%, -50%);
+}
+
+.tree-level {
+    color: #ffffff;
+    font-family: var(--serif);
+    font-size: 26px;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+}
+
+.tree-exp {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tree-exp .exp-bar {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.tree-exp .exp-fill {
+    background: #ffffff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+}
+
+.tree-exp-text {
+    font-size: 11px;
+}
+
+.tree-points strong {
+    color: #ffffff;
+    font-family: var(--serif);
+    font-size: 16px;
+}
+
+.tree-viewport {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    cursor: grab;
+}
+
+.tree-viewport.dragging {
+    cursor: grabbing;
+}
+
+/* ตำแหน่ง/ซูมตั้งจาก app.js ด้วย transform */
+.tree-board {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+}
+
+.tree-links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.tree-links line,
+.tree-links path {
+    fill: none;
+    stroke: rgba(220, 220, 220, 0.45);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+
+/* ช่องสกิล = วงกลม + วงเส้นประด้านใน */
+.node {
+    position: absolute;
+    display: grid;
+    padding: 0;
+    place-items: center;
+    color: rgba(200, 200, 200, 0.5);
+    background: rgba(18, 18, 18, 0.95);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    font: inherit;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: border-color 150ms ease, color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.node::after {
+    content: "";
+    width: 34%;
+    height: 34%;
+    border: 2px dashed currentColor;
+    border-radius: 50%;
+    opacity: 0.6;
+}
+
+.node:hover {
+    color: #ffffff;
+    border-color: #ffffff;
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+    transform: translate(-50%, -50%) scale(1.08);
+}
+
+/* จุดแยกสาย */
+.node.hub {
+    border-width: 3px;
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+/* จุดเริ่ม */
+.node.root {
+    color: #111111;
+    background: radial-gradient(circle, #ffffff, #e5e5e5 60%, #a3a3a3);
+    border-color: #ffffff;
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.6);
+}
+
+.node.root::after {
+    border-style: solid;
+    opacity: 0.8;
+}
+
+/* ช่องที่มีสกิล */
+.node.has-skill {
+    color: rgba(235, 235, 235, 0.85);
+}
+
+/* icon ของสกิล (Config.Skills[id].icon) แทนวงประตรงกลาง */
+.node.has-icon::after {
+    display: none;
+}
+
+.node-icon {
+    width: 58%;
+    height: 58%;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+    pointer-events: none;
+}
+
+/* ช่องที่ยังไม่มีสกิล (Coming Soon) — จาง ไม่ขยายตอนชี้ */
+.node.coming-soon {
+    color: rgba(200, 200, 200, 0.35);
+    border-style: dashed;
+    border-color: rgba(255, 255, 255, 0.22);
+    cursor: default;
+}
+
+.node.coming-soon .node-icon {
+    width: 46%;
+    height: 46%;
+}
+
+.node.coming-soon:hover {
+    color: rgba(230, 230, 230, 0.6);
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: none;
+    transform: translate(-50%, -50%);
+}
+
+.node.coming-soon .node-name {
+    color: rgba(232, 232, 232, 0.55);
+    font-style: italic;
+}
+
+/* ชื่อสกิลอยู่ใต้วงกลม (สีไม่ตามช่อง จะได้อ่านออกทั้งตอนอัปแล้วและยังไม่อัป) */
+.node-name {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    color: #e8e8e8;
+    font-family: var(--serif);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* อัปได้ตอนนี้ */
+.node.available {
+    border-color: #ffffff;
+    animation: node-pulse 1.8s ease-in-out infinite;
+}
+
+/* ยังต้องอัปช่องก่อนหน้า */
+.node.locked {
+    opacity: 0.55;
+}
+
+/* อัปแล้ว */
+.node.unlocked {
+    color: #111111;
+    background: radial-gradient(circle, #ffffff, #e5e5e5 60%, #a3a3a3);
+    border-color: #ffffff;
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+}
+
+.node.unlocked::after {
+    border-style: solid;
+    opacity: 0.8;
+}
+
+/* กล่องรายละเอียดสกิลตอนชี้เมาส์ */
+.tree-tooltip {
+    position: absolute;
+    z-index: 5;
+    width: 240px;
+    padding: 10px 14px 12px;
+    color: var(--paper);
+    background: rgba(8, 8, 8, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+.tree-tooltip[hidden] {
+    display: none;
+}
+
+.tt-title {
+    margin-bottom: 4px;
+    color: #ffffff;
+    font-family: var(--serif);
+    font-size: 17px;
+    letter-spacing: 0.08em;
+}
+
+.tt-desc {
+    color: #d4d4d4;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.tt-meta {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.tt-status {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.tt-status.ok { color: #9be89b; }
+.tt-status.bad { color: #f08a8a; }
+.tt-status.go { color: #ffffff; }
+
+@keyframes node-pulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(255, 255, 255, 0.25); }
+    50% { box-shadow: 0 0 18px rgba(255, 255, 255, 0.7); }
+}
+
+.tree-label {
+    position: absolute;
+    color: #e8e8e8;
+    font-family: var(--serif);
+    font-size: 18px;
+    letter-spacing: 0.28em;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+}
+
+.tree-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 24px 18px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+}
+
+@keyframes tree-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes exp-pop {
+    0% { opacity: 0; transform: translateY(4px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

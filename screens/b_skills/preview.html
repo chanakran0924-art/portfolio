@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Skills Preview</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* พื้นหลังจำลองฉากเกม เฉพาะไฟล์พรีวิว */
+        html, body { background: linear-gradient(160deg, #3a3a3a, #1f1f1f 60%, #0d0d0d) !important; }
+        .preview-bar {
+            position: fixed; left: 16px; bottom: 16px; z-index: 50; display: flex; gap: 8px; flex-wrap: wrap;
+            font-family: "Noto Sans Thai", Tahoma, sans-serif;
+        }
+        .preview-bar button {
+            padding: 6px 12px; color: #f5f5f5; background: rgba(8,8,8,.9);
+            border: 1px solid rgba(255,255,255,.35); border-radius: 4px; font: inherit; font-size: 13px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <main id="exp-root" class="exp-root" aria-live="polite"></main>
+
+    <section id="tree" class="tree" hidden>
+        <div class="tree-panel" role="dialog" aria-labelledby="tree-title">
+            <header class="tree-header">
+                <div class="tree-title-row">
+                    <h1 id="tree-title" class="tree-title">SKILL</h1>
+                    <button id="tree-close" class="tree-close" type="button" aria-label="ปิด">×</button>
+                </div>
+            </header>
+
+            <div id="tree-viewport" class="tree-viewport">
+                <div id="tree-board" class="tree-board">
+                    <svg id="tree-links" class="tree-links" aria-hidden="true"></svg>
+                    <div id="tree-stats" class="tree-stats">
+                        <span id="tree-level" class="tree-level">Lv.1</span>
+                        <div class="tree-exp">
+                            <div class="exp-bar"><div id="tree-fill" class="exp-fill"></div></div>
+                            <span id="tree-exp-text" class="tree-exp-text">0 / 100 EXP</span>
+                        </div>
+                        <span class="tree-points">แต้ม <strong id="tree-points">0</strong></span>
+                    </div>
+                </div>
+                <div id="tree-tooltip" class="tree-tooltip" hidden></div>
+            </div>
+
+            <footer class="tree-footer">
+                <span id="tree-hint" class="tree-hint">ลูกกลิ้ง = ซูม · ลากเมาส์ = เลื่อน · ดับเบิลคลิก = รีเซ็ต</span>
+                <span class="tree-esc">[ESC] ปิด</span>
+            </footer>
+        </div>
+    </section>
+
+    <div class="preview-bar">
+        <button id="p-tree">เปิด Skill Tree</button>
+        <button id="p-exp">+2 EXP</button>
+        <button id="p-level">เลเวลอัป</button>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // ข้อมูลจำลอง (ตรงกับ Config.Tree ใน config.lua)
+        // ตรงกับ Config.Tree ใน config.lua
+        const TREE = {
+            branches: 3,
+            rows: 3,
+            nodesPerRow: 4,
+            arcSpan: 180,
+            labels: [],
+        };
+
+        // สกิลจำลอง (คัดลอก label/icon/cost จาก Config.Skills)
+        const S = (label, icon, cost, description = "") => ({ label, icon, cost, description });
+        const SKILLS = {
+            b1: S("Work", "work", 1),
+            b1_r1_n1: S("คนงาน", "worker", 1), b1_r1_n2: S("ยอดคนงาน", "master_worker", 2),
+            b1_r1_n3: S("ยอดมือดี", "skilled_crafter", 3), b1_r1_n4: S("ปรมาจารย์คนงาน", "master_crafter", 4),
+            b1_r2_n1: S("ผู้จุดเตา", "chef", 1), b1_r2_n2: S("นักปรุงรส", "seasoner", 2),
+            b1_r2_n3: S("ยอดเชฟ", "master_chef", 3), b1_r2_n4: S("ปรมาจารย์แห่งเตาไฟ", "fire_master", 4),
+            b1_r3_n1: S("พ่อค้าหาบเร่", "peddler", 1), b1_r3_n2: S("พ่อค้าตลาด", "town_trader", 2),
+            b1_r3_n3: S("พ่อค้าวาณิช", "cross_trader", 3), b1_r3_n4: S("เถ้าแก่แห่งสนธยา", "tycoon", 4),
+            b2: S("Specialist", "specialist", 1),
+            b2_r1_n1: S("หัตถเวช", "herbal_medic", 1), b2_r1_n2: S("มีดหมอ", "medic_knife", 2),
+            b2_r1_n3: S("พฤกษาโอสถ", "herbal_pharmacist", 3), b2_r1_n4: S("พิทักษ์ชีวัน", "field_doctor", 4),
+            b2_r2_n1: S("ตาเหยี่ยว", "hawk_eye", 1), b2_r2_n2: S("มือเบา", "light_fingers", 2),
+            b2_r2_n3: S("ตามรอย", "tracker", 3), b2_r2_n4: S("รังลับ", "hideout", 4),
+            b2_r3_n1: S("ช่างปืน", "gunsmith", 1), b2_r3_n2: S("ยอดช่างปืน", "master_gunsmith", 2),
+            b2_r3_n3: S("ช่างธนู", "bowyer", 3), b2_r3_n4: S("ปรมาจารย์ธนู", "master_bowyer", 4),
+        };
+        // requires ต่อจากช่องก่อนหน้าในแถว (เหมือน config)
+        Object.keys(SKILLS).forEach((id) => {
+            const m = id.match(/^(b\d)_r(\d)_n(\d)$/);
+            if (m) SKILLS[id].requires = [m[3] === "1" ? m[1] : `${m[1]}_r${m[2]}_n${m[3] - 1}`];
+        });
+
+        const state = { level: 44, exp: 1123, points: 12, skills: ["b1", "b2", "b1_r1_n1", "b2_r2_n1", "b2_r2_n2"] };
+        const need = (lv) => 100 + (lv - 1) * 50;
+        const payload = (gained = 0, leveledUp = 0) => ({
+            level: state.level, exp: state.exp, need: need(state.level),
+            points: state.points, maxed: false, gained, leveledUp, skills: state.skills,
+        });
+        const openPreview = () => post({ action: "openTree", data: payload(), tree: TREE, skills: SKILLS });
+        const post = (data) => window.postMessage(data, "*");
+
+        function addExp(amount) {
+            state.exp += amount;
+            let up = 0;
+            while (state.exp >= need(state.level)) {
+                state.exp -= need(state.level); state.level++; state.points++; up++;
+            }
+            post({ action: "exp", data: payload(amount, up) });
+        }
+
+        // ในเกมปุ่มปิดจะเรียก NUI callback — ในพรีวิวปิดเอง
+        document.getElementById("tree-close").addEventListener("click", () => post({ action: "closeTree" }));
+        window.addEventListener("keydown", (e) => { if (e.key === "Escape") post({ action: "closeTree" }); });
+
+        document.getElementById("p-tree").onclick = openPreview;
+        document.getElementById("p-exp").onclick = () => addExp(2);
+        document.getElementById("p-level").onclick = () => addExp(need(state.level) - state.exp);
+
+        openPreview();
+    </script>
+</body>
+</html>

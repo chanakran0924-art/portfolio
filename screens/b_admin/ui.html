@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="ui_panel.css">
+    <style>
+        html, body { margin: 0; background: transparent; overflow: hidden; font-family: Arial, Helvetica, sans-serif; }
+        #inputs { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); display: none;
+            padding: 10px 12px 12px; background: rgba(8, 8, 12, 0.82); border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px; color: #e9e7f0; user-select: none; }
+        #inputs.show { display: block; }
+        .head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+        .head b { font-size: 14px; color: #fff; }
+        .head .spacer { flex: 1; }
+        .flag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; letter-spacing: .06em;
+            background: rgba(255, 255, 255, 0.08); color: #8e8c9e; }
+        .flag.on { background: #f47a1f; color: #1a0d03; }
+        .flag.warn { background: #ef4c4c; color: #fff; }
+        .cam { font-size: 12px; color: #8e8c9e; font-variant-numeric: tabular-nums; min-width: 150px; text-align: right; }
+        .cam.warn { color: #ff7b7b; }
+        .note { font-size: 12px; color: #ffb066; margin-bottom: 6px; display: none; }
+        .note.show { display: block; }
+        .board { display: flex; gap: 12px; align-items: flex-start; }
+        .block { display: flex; flex-direction: column; gap: 3px; }
+        .row { display: flex; gap: 3px; }
+        .key { height: 22px; min-width: 22px; padding: 0 4px; box-sizing: border-box; display: flex; align-items: center;
+            justify-content: center; font-size: 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.10); color: #b9b6c8; }
+        .key.gap { visibility: hidden; }
+        .key.down { background: #f47a1f; border-color: #ffb066; color: #1a0d03; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="panel-root" hidden>
+        <div class="app" id="app">
+            <nav class="rail" id="rail"></nav>
+            <div class="main">
+                <header class="top">
+                    <h1 id="ptitle">หน้าหลัก</h1>
+                    <label class="search" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg><input id="q" placeholder="ค้นหาด้วย Server ID แล้วกด Enter" autocomplete="off"></label>
+                    <button class="iconbtn" id="refresh" title="โหลดข้อมูลใหม่"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+                    <div class="me"><span class="av" id="me-av"></span><div><b id="me-name"></b><small id="me-group"></small></div></div>
+                    <button class="iconbtn" id="close" title="ปิด (ESC)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                </header>
+                <div class="content" id="content"></div>
+            </div>
+            <div class="modal" id="modal" hidden></div>
+            <div class="toasts" id="toasts"></div>
+        </div>
+    </div>
+
+    <div id="spots-root" hidden>
+        <div id="spots-dots"></div>
+        <div class="spots-hint" id="spots-hint">
+            <span>จุดที่คนออกล่าสุด <b id="spots-count">0</b> จุด</span>
+            <span>โหมด: <b id="spots-mode">เมาส์</b></span>
+            <span><kbd>ALT</kbd> สลับเมาส์ / หมุนกล้อง</span>
+            <span><kbd>W A S D</kbd> เดิน</span>
+            <span><kbd>Backspace</kbd> ออก</span>
+            <button class="btn" id="spots-exit">ออกจากโหมดนี้</button>
+        </div>
+        <div class="spots-card" id="spots-card" hidden></div>
+    </div>
+
+    <div id="report-root" hidden>
+        <form class="rp-card" id="rp-form" novalidate>
+            <header class="rp-head">
+                <div><h2>ส่งรายงานถึงแอดมิน</h2><p>แอดมินที่ออนไลน์จะได้รับแจ้งทันที</p></div>
+                <button type="button" class="rp-x" id="rp-close" aria-label="ปิด">&times;</button>
+            </header>
+            <div class="rp-field">
+                <span class="rp-label">เรื่องอะไร</span>
+                <div class="rp-cats" id="rp-cats"></div>
+            </div>
+            <div class="rp-field">
+                <span class="rp-label" id="rp-target-label">ผู้เล่นที่จะรายงาน</span>
+                <input class="rp-input" id="rp-search" placeholder="ค้นหาชื่อหรือ ID" autocomplete="off">
+                <div class="rp-players" id="rp-players"></div>
+            </div>
+            <div class="rp-field">
+                <label class="rp-label" for="rp-msg">รายละเอียด</label>
+                <textarea class="rp-input" id="rp-msg" rows="4" placeholder="เล่าว่าเกิดอะไรขึ้น ที่ไหน เมื่อไหร่"></textarea>
+                <div class="rp-meta"><span class="rp-err" id="rp-err"></span><span id="rp-count">0</span></div>
+            </div>
+            <footer class="rp-foot">
+                <span class="rp-hint">ESC ปิด · แจ้งเท็จอาจโดนลงโทษ</span>
+                <button type="button" class="rp-btn" id="rp-cancel">ยกเลิก</button>
+                <button type="submit" class="rp-btn pri">ส่งรายงาน</button>
+            </footer>
+        </form>
+    </div>
+
+    <div id="inputs">
+        <div class="head">
+            <b id="inputs-name"></b>
+            <span class="spacer"></span>
+            <span class="flag" id="flag-aim">AIM</span>
+            <span class="flag" id="flag-shoot">SHOT</span>
+            <span class="flag" id="flag-run">SPRINT</span>
+            <span class="cam" id="inputs-cam">Camera 0°/s</span>
+        </div>
+        <div class="note" id="inputs-note">Raw keys are not available on this RedM build: only aim, shot, sprint and camera are shown.</div>
+        <div class="board" id="inputs-board"></div>
+    </div>
+    <script src="ui_keys.js"></script>
+    <script src="ui_panel.js"></script>
+    <script src="ui_spots.js"></script>
+    <script src="ui_report.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+@font-face {
+    font-family: "Noto Sans Thai";
+    src: url("fonts/NotoSansThai.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: normal;
+    font-family: "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    --ink: #f4f4f4;
+    --muted: #b5b5b5;
+    --line: rgba(255, 255, 255, 0.18);
+    --panel: rgba(8, 8, 8, 0.86);
+    --bottom: 14vh;
+    --size: 60px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: transparent !important;
+}
+
+.progress {
+    position: fixed;
+    z-index: 10;
+    bottom: var(--bottom);
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.96);
+    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+.progress.visible {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+.progress-ring {
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+    background: radial-gradient(circle at 50% 35%, #1c1c1c 0%, var(--panel) 70%);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 0 0 3px rgba(0, 0, 0, 0.55),
+        0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* hairline inner ring */
+.progress-ring::after {
+    content: "";
+    position: absolute;
+    inset: 22%;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 50%;
+}
+
+.progress-ring svg {
+    position: absolute;
+    inset: 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+    transform: rotate(-90deg);
+}
+
+.progress-ring circle {
+    fill: none;
+    stroke-width: 6;
+}
+
+.progress-ring-track {
+    stroke: rgba(255, 255, 255, 0.1);
+}
+
+.progress-ring-fill {
+    stroke: var(--ink);
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.55));
+}
+
+/* Update(..., flash = true): bar was pushed back */
+.penalty .progress-ring-fill {
+    animation: penalty 450ms ease;
+}
+
+@keyframes penalty {
+    0%, 60% { stroke: #e0574b; filter: drop-shadow(0 0 6px rgba(224, 87, 75, 0.8)); }
+    100% { stroke: var(--ink); }
+}
+
+.progress-percent {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    font-size: calc(var(--size) * 0.22);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+.progress.hide-percent .progress-percent {
+    display: none;
+}
+
+.progress-label {
+    max-width: 280px;
+    margin: 0;
+    padding: 3px 14px;
+    overflow: hidden;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: linear-gradient(180deg, rgba(28, 28, 28, 0.9), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.progress-label:empty {
+    display: none;
+}

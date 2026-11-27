@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>b_crafting</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="backdrop" class="backdrop hidden"></div>
+
+    <!-- หน้าคราฟ -->
+    <section id="craft" class="panel hidden">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+
+        <header class="panel-head">
+            <div class="head-title">
+                <p class="eyebrow"><span class="rule"></span>CRAFTING<span class="rule"></span></p>
+                <h1 id="craft-title">โต๊ะคราฟ</h1>
+            </div>
+            <div class="head-actions">
+                <span class="key-hint"><kbd>ESC</kbd> ปิด</span>
+                <button class="icon-btn" data-close aria-label="ปิด">&#10005;</button>
+            </div>
+        </header>
+
+        <nav id="categories" class="tabs"></nav>
+
+        <div class="craft-body">
+            <aside class="list-col">
+                <ul id="recipe-list" class="recipe-list"></ul>
+            </aside>
+
+            <div id="detail" class="detail">
+                <div class="hero">
+                    <div class="hero-img">
+                        <div id="d-img-box" class="hero-img-inner"></div>
+                        <span id="d-qty" class="hero-qty"></span>
+                    </div>
+
+                    <div class="hero-info">
+                        <p id="d-category" class="eyebrow left"></p>
+                        <h2 id="d-name"></h2>
+                        <p id="d-yield" class="muted"></p>
+
+                        <div class="stats">
+                            <div class="stat stat-ring">
+                                <svg viewBox="0 0 36 36" class="ring">
+                                    <circle class="ring-track" cx="18" cy="18" r="15.5"></circle>
+                                    <circle id="d-ring" class="ring-fill" cx="18" cy="18" r="15.5" pathLength="100"></circle>
+                                </svg>
+                                <div>
+                                    <span class="stat-label">โอกาสสำเร็จ</span>
+                                    <span id="d-chance" class="stat-value"></span>
+                                </div>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-icon" data-icon="clock"></span>
+                                <div>
+                                    <span class="stat-label">เวลารวม</span>
+                                    <span id="d-time" class="stat-value"></span>
+                                </div>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-icon" data-icon="break"></span>
+                                <div>
+                                    <span class="stat-label">เสียของเมื่อพลาด</span>
+                                    <span id="d-lose" class="stat-value"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title"><span>ส่วนประกอบ</span><span class="rule"></span><span id="d-ready" class="ready"></span></div>
+                <ul id="d-ingredients" class="ingredients"></ul>
+
+                <!-- ต้องมี + ค่าใช้จ่าย อยู่แถวเดียวกัน (ซ่อนเองถ้าสูตรไม่มี) -->
+                <div class="extras">
+                    <div id="d-required-wrap" class="hidden">
+                        <div class="section-title"><span>ต้องมี</span><span class="rule"></span></div>
+                        <ul id="d-required" class="ingredients fixed"></ul>
+                    </div>
+                    <div id="d-money-wrap" class="hidden">
+                        <div class="section-title"><span>ค่าใช้จ่าย</span><span class="rule"></span></div>
+                        <div id="d-money" class="money-row"></div>
+                    </div>
+                </div>
+
+                <footer class="detail-foot">
+                    <div id="craft-progress" class="craft-progress hidden">
+                        <div class="cp-head">
+                            <span id="cp-label">กำลังคราฟ...</span>
+                            <span id="cp-time" class="mono"></span>
+                        </div>
+                        <div class="cp-bar"><i id="cp-fill"></i></div>
+                    </div>
+                    <button id="cp-cancel" class="ghost-btn cp-cancel hidden">ยกเลิก</button>
+
+                    <div id="stepper" class="stepper">
+                        <button id="amt-minus" class="step-btn" aria-label="ลด">&minus;</button>
+                        <input id="amt" type="number" min="1" value="1">
+                        <button id="amt-plus" class="step-btn" aria-label="เพิ่ม">+</button>
+                        <button id="amt-max" class="link-btn">สูงสุด</button>
+                    </div>
+                    <button id="craft-btn" class="primary-btn">
+                        <span class="btn-icon" data-icon="hammer"></span>
+                        <span id="craft-btn-text">คราฟ</span>
+                    </button>
+                </footer>
+            </div>
+
+            <div id="empty" class="empty hidden">
+                <span class="empty-icon" data-icon="box"></span>
+                <p>โต๊ะนี้ยังไม่มีสูตร</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- หน้าจัดการโต๊ะ (แอดมิน) -->
+    <section id="manager" class="panel panel-sm hidden">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+
+        <header class="panel-head">
+            <div class="head-title">
+                <p class="eyebrow"><span class="rule"></span>ADMIN<span class="rule"></span></p>
+                <h1>จัดการโต๊ะคราฟ</h1>
+            </div>
+            <div class="head-actions">
+                <span class="key-hint"><kbd>ESC</kbd> ปิด</span>
+                <button class="icon-btn" data-close aria-label="ปิด">&#10005;</button>
+            </div>
+        </header>
+
+        <div class="form">
+            <label class="field">
+                <span>ชื่อโต๊ะ</span>
+                <input id="m-name" type="text" maxlength="48" placeholder="ไม่ใส่ = ใช้ชื่อประเภท">
+            </label>
+            <div class="field">
+                <span>ประเภท</span>
+                <div id="m-types" class="chips"></div>
+            </div>
+            <div class="form-row">
+                <label class="toggle">
+                    <input id="m-blip" type="checkbox">
+                    <span class="toggle-box"></span>
+                    <span>แสดง blip บนแผนที่</span>
+                </label>
+                <button id="m-place" class="primary-btn">
+                    <span class="btn-icon" data-icon="pin"></span>
+                    <span>วางโต๊ะ</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="section-title pad"><span>โต๊ะทั้งหมด</span><span class="rule"></span><span id="m-count" class="muted"></span></div>
+        <ul id="m-list" class="table-list"></ul>
+    </section>
+
+    <!-- โหมดวางโต๊ะ -->
+    <aside id="placement" class="placement hidden">
+        <p class="eyebrow left">PLACEMENT</p>
+        <h2 id="p-name"></h2>
+        <p id="p-model" class="muted mono"></p>
+        <dl class="coords mono">
+            <dt>X</dt><dd id="p-x">0</dd>
+            <dt>Y</dt><dd id="p-y">0</dd>
+            <dt>Z</dt><dd id="p-z">0</dd>
+            <dt>H</dt><dd id="p-h">0</dd>
+        </dl>
+        <ul class="keys">
+            <li><span><kbd>เล็งกล้อง</kbd></span> ย้ายตำแหน่ง</li>
+            <li><span><kbd>&larr;</kbd><kbd>&rarr;</kbd></span> หมุน</li>
+            <li><span><kbd>&uarr;</kbd><kbd>&darr;</kbd></span> สูง / ต่ำ</li>
+            <li><span><kbd>Enter</kbd></span> ยืนยัน</li>
+            <li><span><kbd>Backspace</kbd></span> ยกเลิก</li>
+        </ul>
+    </aside>
+
+    <!-- กล่องยืนยัน -->
+    <div id="confirm" class="modal hidden">
+        <div class="modal-box">
+            <p class="eyebrow left">CONFIRM</p>
+            <p id="confirm-text"></p>
+            <div class="modal-actions">
+                <button id="confirm-no" class="ghost-btn">ยกเลิก</button>
+                <button id="confirm-yes" class="primary-btn small">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="preview-bar" class="preview-bar hidden">
+        <button data-preview="craft">Craft</button>
+        <button data-preview="manager">Manager</button>
+        <button data-preview="placement">Placement</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

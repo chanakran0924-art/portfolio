@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <title>b_handcraft</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="bench" class="hidden">
+        <aside class="bag" id="bag">
+            <div class="bag-head">
+                <input type="text" id="search" autocomplete="off" spellcheck="false">
+                <h2 id="t-bag"></h2>
+                <span></span>
+            </div>
+            <div class="grid-shell"><div class="grid" id="items"></div></div>
+            <p class="hint" id="t-bagHint"></p>
+        </aside>
+
+        <aside class="book" id="book">
+            <p class="book-title" id="t-recipes"></p>
+            <div id="book-list"></div>
+        </aside>
+
+        <section class="panel recipe" id="recipe">
+            <div class="eyebrow" id="t-title"></div>
+            <h1 id="r-label"></h1>
+            <div class="needs" id="r-needs"></div>
+            <button type="button" class="btn primary" id="r-action"></button>
+            <div class="cost hidden" id="r-cost"></div>
+            <div class="progress hidden" id="r-progress"><i></i></div>
+            <div class="game hidden" id="game">
+                <p class="game-title" id="game-title"></p>
+                <p class="game-hint" id="game-hint"></p>
+                <div class="game-time" id="game-time"></div>
+            </div>
+            <div class="others" id="r-others"></div>
+        </section>
+
+        <footer class="panel footer">
+            <span class="hint" id="t-keys"></span>
+        </footer>
+
+        <div class="pops" id="pops"></div>
+        <div class="tip hidden" id="tip"></div>
+        <img class="ghost hidden" id="ghost" alt="">
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

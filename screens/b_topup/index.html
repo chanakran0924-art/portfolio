@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+    <title>Point Shop</title>
+</head>
+<body>
+    <!-- player: top up + shop + history -->
+    <div id="shop" class="overlay" hidden>
+        <div class="card shop-card">
+            <header class="card-head">
+                <div><small>POINT SHOP</small><h1>เติม<span data-pn></span> / ร้าน<span data-pn></span></h1></div>
+                <div class="head-right">
+                    <span id="test-badge" class="chip warn" hidden>โหมดทดสอบ</span>
+                    <button type="button" class="balance" id="balance-box" title="เติมพอยต์">
+                        <svg class="bal-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6.5" class="ring"/><path d="M12 8.5v7M9.8 10.2h3.4a1.4 1.4 0 0 1 0 2.8h-2.4a1.4 1.4 0 0 0 0 2.8h3.4" class="mark"/></svg>
+                        <span class="bal-text"><small>คงเหลือ</small><span class="bal-num"><b id="balance">0</b><span data-pn></span></span></span>
+                        <span class="bal-plus" aria-hidden="true">+</span>
+                    </button>
+                    <button type="button" class="x" data-close aria-label="ปิด">&times;</button>
+                </div>
+            </header>
+            <nav class="tabs" role="tablist">
+                <button type="button" data-tab="topup" class="on">เติม<span data-pn></span></button>
+                <button type="button" data-tab="store">ร้านค้า</button>
+                <button type="button" data-tab="history">ประวัติเติม</button>
+            </nav>
+
+            <section class="tab-body" data-panel="topup">
+                <p id="topup-off" class="notice bad" hidden>ระบบเติมเงินยังไม่เปิด ติดต่อแอดมิน</p>
+                <ol class="howto">
+                    <li><b>1</b><div><strong>เลือกแพ็กเกจ</strong><small>หรือใส่ยอดเอง</small></div></li>
+                    <li><b>2</b><div><strong>สแกนจ่ายพร้อมเพย์</strong><small>แอปธนาคารไหนก็ได้</small></div></li>
+                    <li><b>3</b><div><strong>ส่งรูปสลิป</strong><small><span data-pn></span>เข้าทันที</small></div></li>
+                </ol>
+                <div id="packages" class="packages"></div>
+                <form id="custom" class="custom" autocomplete="off" hidden>
+                    <strong class="custom-title">กำหนดยอดเอง</strong>
+                    <div class="custom-input">
+                        <span>฿</span>
+                        <input id="custom-baht" type="number" inputmode="numeric" step="1">
+                    </div>
+                    <div id="custom-quick" class="custom-quick"></div>
+                    <span id="custom-points" class="custom-points"></span>
+                    <button type="submit" class="btn pri" id="custom-go" disabled>เติมเลย</button>
+                </form>
+            </section>
+
+            <section class="tab-body" data-panel="store" hidden>
+                <div class="store-bar">
+                    <div id="cats" class="cats"></div>
+                    <p class="mail-hint">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z M3 6l9 7 9-7"/></svg>
+                        ของที่ซื้อส่งเข้ากล่องจดหมาย <b>F5 &rsaquo; MAIL</b>
+                    </p>
+                </div>
+                <div id="products" class="products"></div>
+            </section>
+
+            <section class="tab-body" data-panel="history" hidden>
+                <div id="order-stats" class="order-stats"></div>
+                <div id="orders" class="orders"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- QR to pay -->
+    <div id="qr" class="modal" hidden>
+        <div class="card qr-card">
+            <header class="card-head">
+                <div><small>PROMPTPAY · เติม<span data-pn></span></small><h1 id="qr-title">ชำระเงิน</h1></div>
+                <button type="button" class="x" id="qr-close" aria-label="ปิด">&times;</button>
+            </header>
+            <div class="qr-body">
+                <section class="qr-pay">
+                    <span class="step"><b>1</b>สแกนจ่ายตรงยอด</span>
+                    <div class="qr-frame">
+                        <div class="qr-box"><img id="qr-img" alt="QR PromptPay"></div>
+                        <div id="qr-paid" class="qr-paid" hidden>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6L17.5 8.7"/></svg>
+                            <b>ชำระแล้ว</b>
+                        </div>
+                    </div>
+                    <div id="qr-amount" class="qr-amount"></div>
+                    <p class="qr-tip">เปิดแอปธนาคาร &rsaquo; สแกน &rsaquo; ยอดเงินขึ้นเอง ไม่ต้องแก้</p>
+                </section>
+                <section class="qr-slip">
+                    <span class="step"><b>2</b>ส่งรูปสลิป</span>
+                    <label id="slip-drop" class="slip-drop" tabindex="0">
+                        <input id="slip-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                        <img id="slip-preview" alt="" hidden>
+                        <span class="slip-change">เปลี่ยนรูป</span>
+                        <span id="slip-hint" class="slip-hint">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+                            <span class="keys"><kbd>Ctrl</kbd>+<kbd>V</kbd></span>
+                            <b>วางรูปสลิปตรงนี้</b>
+                            <small>หรือลากรูปมาวาง / คลิกเพื่อเลือกไฟล์</small>
+                        </span>
+                    </label>
+                    <button type="button" class="slip-send" id="slip-send" disabled>ตรวจสลิป</button>
+                    <p id="qr-status" class="qr-status"></p>
+                    <p id="qr-note" class="qr-note"></p>
+                </section>
+            </div>
+            <div id="qr-done" class="qr-done" hidden>
+                <div class="done-badge">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6L17.5 8.7"/></svg>
+                </div>
+                <h2>เติมสำเร็จ</h2>
+                <p id="qr-done-text"></p>
+                <div class="done-acts">
+                    <button type="button" class="btn ghost" id="qr-done-shop">ไปร้านค้า</button>
+                    <button type="button" class="btn pri" id="qr-done-close">เสร็จสิ้น</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- admin: shop editor -->
+    <div id="admin" class="overlay" hidden>
+        <div class="card admin-card">
+            <header class="card-head">
+                <div><small>POINT SHOP · ADMIN</small><h1>จัดการร้าน<span data-pn></span></h1></div>
+                <button type="button" class="x" data-close aria-label="ปิด">&times;</button>
+            </header>
+            <div class="admin-body">
+                <aside class="plist-wrap">
+                    <div id="plist" class="plist"></div>
+                    <footer class="plist-foot">
+                        <button type="button" class="btn pri wide" id="p-new">+ เพิ่มสินค้า</button>
+                    </footer>
+                    <form id="give" class="give" autocomplete="off">
+                        <h2>ให้ / หัก<span data-pn></span></h2>
+                        <div class="give-row">
+                            <input id="g-target" type="number" min="1" placeholder="ID ผู้เล่น">
+                            <input id="g-amount" type="number" placeholder="จำนวน (ติดลบ = หัก)">
+                            <button type="submit" class="btn sm">ตกลง</button>
+                        </div>
+                        <p id="g-msg" class="msg"></p>
+                    </form>
+                </aside>
+
+                <form id="editor" class="editor" autocomplete="off">
+                    <h2 id="e-title">เพิ่มสินค้า</h2>
+                    <div class="field">
+                        <label for="e-name">ชื่อสินค้า</label>
+                        <input id="e-name" maxlength="64">
+                    </div>
+                    <div class="field">
+                        <label for="e-desc">รายละเอียด <small>ไม่ใส่ก็ได้</small></label>
+                        <textarea id="e-desc" maxlength="512" rows="2"></textarea>
+                    </div>
+                    <div class="field two">
+                        <div>
+                            <label for="e-cat">หมวด</label>
+                            <select id="e-cat"></select>
+                        </div>
+                        <div>
+                            <label for="e-price">ราคา (<span data-pn></span>)</label>
+                            <input id="e-price" type="number" min="1">
+                        </div>
+                    </div>
+                    <div class="field two">
+                        <div>
+                            <label for="e-image">รูป <small>ชื่อไอเทม หรือ https://</small></label>
+                            <input id="e-image" maxlength="255">
+                        </div>
+                        <div>
+                            <label for="e-sort">ลำดับ <small>น้อยขึ้นก่อน</small></label>
+                            <input id="e-sort" type="number" value="0">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>ของในสินค้า</label>
+                        <div class="add-row">
+                            <select id="i-kind">
+                                <option value="item">ไอเทม</option>
+                                <option value="weapon">อาวุธ</option>
+                            </select>
+                            <div class="picker">
+                                <input id="i-search" placeholder="ค้นหาไอเทม (ชื่อหรือรหัส)">
+                                <div id="i-suggest" class="suggest" hidden></div>
+                            </div>
+                            <input id="i-count" type="number" min="1" value="1">
+                            <button type="button" class="btn sm" id="i-add">เพิ่ม</button>
+                        </div>
+                        <ul id="i-list" class="items"></ul>
+                    </div>
+                    <div class="field two">
+                        <div>
+                            <label for="e-money">เงิน ($)</label>
+                            <input id="e-money" type="number" min="0" step="0.01" value="0">
+                        </div>
+                        <div>
+                            <label for="e-gold">ทอง</label>
+                            <input id="e-gold" type="number" min="0" step="0.01" value="0">
+                        </div>
+                    </div>
+                    <label class="check"><input id="e-enabled" type="checkbox" checked> เปิดขาย</label>
+                    <label class="check"><input id="e-firstfree" type="checkbox"> ฟรีครั้งแรก <small>บัญชีละ 1 ครั้ง ครั้งต่อไปจ่ายตามราคา</small></label>
+
+                    <p id="e-msg" class="msg"></p>
+                    <footer class="editor-foot">
+                        <button type="button" class="btn red" id="e-delete" hidden>ลบสินค้า</button>
+                        <span class="grow"></span>
+                        <button type="submit" class="btn pri">บันทึก</button>
+                    </footer>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- yes / no -->
+    <div id="confirm" class="modal" hidden>
+        <div class="card">
+            <header class="card-head"><div><h1 id="c-title"></h1></div></header>
+            <p id="c-text"></p>
+            <div class="acts">
+                <button type="button" class="btn ghost" id="c-no">ยกเลิก</button>
+                <button type="button" class="btn pri" id="c-yes">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="lib/qrcode.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

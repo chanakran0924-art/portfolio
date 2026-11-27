@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+    <title>Mailbox</title>
+</head>
+<body>
+    <!-- envelope on screen while mails are waiting -->
+    <div id="hud" class="hud" hidden aria-live="polite">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1m.8 2v.2l8.2 5.6 8.2-5.6V7zm16.4 2.6-7.6 5.2a1 1 0 0 1-1.2 0L3.8 9.6V17h16.4z"/></svg>
+        <b id="hud-count">0</b>
+    </div>
+
+    <!-- player mailbox -->
+    <div id="mailbox" class="overlay" hidden>
+        <div class="card mail-card">
+            <header class="card-head">
+                <div><small>MAILBOX</small><h1>กล่องจดหมาย</h1></div>
+                <button type="button" class="x" data-close aria-label="ปิด">&times;</button>
+            </header>
+            <div class="mail-body">
+                <aside class="mail-list-wrap">
+                    <div id="mail-list" class="mail-list"></div>
+                    <footer class="mail-list-foot">
+                        <button type="button" class="btn pri wide" id="claim-all">รับของทั้งหมด</button>
+                        <button type="button" class="btn sm ghost" id="delete-read">ลบจดหมายที่อ่านแล้ว</button>
+                    </footer>
+                </aside>
+                <section id="mail-view" class="mail-view"></section>
+            </div>
+        </div>
+    </div>
+
+    <!-- admin: send mail -->
+    <div id="admin" class="overlay" hidden>
+        <div class="card admin-card">
+            <header class="card-head">
+                <div><small>MAILBOX · ADMIN</small><h1>ส่งเมล / แจกของ</h1></div>
+                <button type="button" class="x" data-close aria-label="ปิด">&times;</button>
+            </header>
+            <div class="admin-body">
+                <form id="send-form" class="compose" autocomplete="off" novalidate>
+                    <div class="field">
+                        <label>ส่งถึง</label>
+                        <div class="seg" id="target">
+                            <button type="button" data-target="all" class="on">ทุกตัวละคร<small>รวมคนออฟไลน์</small></button>
+                            <button type="button" data-target="online">ออนไลน์ตอนนี้<small id="online-count">0 คน</small></button>
+                            <button type="button" data-target="char">เลือกคน<small>ออนไลน์ / ออฟไลน์</small></button>
+                        </div>
+                    </div>
+                    <div class="field" id="char-field" hidden>
+                        <label for="char-search">ค้นหาตัวละคร <small>ชื่อ หรือ charid</small></label>
+                        <div class="picker">
+                            <input id="char-search" placeholder="พิมพ์ชื่อหรือเลข charid" spellcheck="false">
+                            <div id="char-suggest" class="suggest" hidden></div>
+                        </div>
+                        <div id="char-picked" class="picked-char" hidden></div>
+                        <div class="online-chips" id="online-chips"></div>
+                    </div>
+                    <div class="field two">
+                        <div>
+                            <label for="m-sender">ชื่อผู้ส่ง</label>
+                            <input id="m-sender" maxlength="32">
+                        </div>
+                        <div>
+                            <label for="m-subject">หัวข้อ <small id="subject-left"></small></label>
+                            <input id="m-subject" placeholder="เช่น ของขวัญเปิดเซิร์ฟ">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="m-body">ข้อความ <small id="body-left"></small></label>
+                        <textarea id="m-body" rows="4" placeholder="ข้อความถึงผู้เล่น (ไม่ใส่ก็ได้)"></textarea>
+                    </div>
+                    <div class="field">
+                        <label for="i-search">ไอเทม / ม้า / รถม้า ที่แนบ <small id="items-count"></small></label>
+                        <div class="picker">
+                            <input id="i-search" placeholder="ค้นหาชื่อไอเทม หรือพิมพ์ ม้า / รถม้า แล้วคลิกเพื่อเพิ่ม" spellcheck="false">
+                            <div id="i-suggest" class="suggest" hidden></div>
+                        </div>
+                        <ul id="i-list" class="items"></ul>
+                    </div>
+                    <div class="field two">
+                        <div>
+                            <label for="m-money">เงิน ($)</label>
+                            <input id="m-money" type="number" min="0" step="1" value="0">
+                        </div>
+                        <div>
+                            <label for="m-gold">ทอง</label>
+                            <input id="m-gold" type="number" min="0" step="1" value="0">
+                        </div>
+                    </div>
+                    <p class="msg" id="send-msg" role="status"></p>
+                    <button type="submit" class="btn pri wide" id="send-btn">ส่งเมล</button>
+                </form>
+
+                <section class="history">
+                    <div class="history-head">
+                        <h2>ประวัติการส่ง <small>50 รายการล่าสุด</small></h2>
+                    </div>
+                    <div id="batch-list" class="batch-list"></div>
+                </section>
+            </div>
+        </div>
+        <div id="confirm" class="modal" hidden></div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="app.js"></script>
+</body>
+</html>

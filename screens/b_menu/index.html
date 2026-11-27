@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>b_menu</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&family=Cormorant+SC:wght@500&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="weapon-drag-surface" class="weapon-drag-surface hidden" aria-hidden="true"></div>
+    <main id="menu" class="menu hidden" aria-live="polite">
+        <header class="menu-header">
+            <span id="eyebrow" class="menu-eyebrow hidden"></span>
+            <h1 id="title">โต้ตอบ</h1>
+            <div class="menu-rule"><span></span></div>
+            <div id="balance" class="menu-balance hidden"></div>
+        </header>
+        <div id="options" class="options"></div>
+        <footer id="menu-footer" class="menu-footer">
+            <button id="menu-close" class="menu-close" type="button"><kbd>ESC</kbd>ปิด</button>
+        </footer>
+    </main>
+
+    <div id="target-layer" class="target-layer hidden" aria-hidden="true">
+        <div id="target-label" class="target-label hidden">NPC</div>
+    </div>
+    <div id="npc-dialogue" class="npc-dialogue hidden" aria-live="polite">
+        <div id="npc-dialogue-text"></div>
+        <div id="npc-dialogue-actions" class="npc-dialogue-actions hidden">
+            <button type="button" data-dialogue-choice="yes">ใช่</button>
+            <button type="button" data-dialogue-choice="no">ไม่ใช่</button>
+        </div>
+    </div>
+
+    <section id="announce" class="announce hidden" aria-live="assertive">
+        <h2 id="announce-title" class="announce-title hidden"></h2>
+        <p class="announce-text"><b id="announce-label" class="announce-label">ประกาศ</b><span id="announce-text"></span></p>
+        <span id="announce-from" class="announce-from hidden"></span>
+        <span id="announce-bar" class="announce-bar"></span>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>

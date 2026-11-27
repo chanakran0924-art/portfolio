@@ -1,0 +1,590 @@
+@font-face {
+    font-family: "Noto Sans Thai";
+    src: url("fonts/NotoSansThai.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: normal;
+    font-family: "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    /* black and white theme: --gold is the accent (white), --red the warning (grey) */
+    --paper: #f2f2f2;
+    --muted: #a6a6a6;
+    --gold: #ffffff;
+    --red: #6e6e6e;
+    --panel: rgba(8, 8, 8, 0.92);
+    --line: rgba(255, 255, 255, 0.22);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: transparent !important;
+}
+
+body.lp-open {
+    cursor: none;
+}
+
+.lockpick {
+    position: fixed;
+    inset: 0;
+    color: var(--paper);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transition: opacity 180ms ease;
+    pointer-events: none;
+}
+
+.lockpick.visible {
+    opacity: 1;
+}
+
+/* ---- Lock (layout from redm_lockpick) ---- */
+
+.lp-wrap {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    width: clamp(220px, 18vw, 380px);
+    transform: translate(-50%, -50%);
+}
+
+.lp-collar {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: filter 150ms ease;
+}
+
+.lp-cylinder {
+    position: absolute;
+    top: 14.9%;
+    left: 15%;
+    width: 69.914%;
+    height: 69.914%;
+    background: url("img/cylinder.png") center / cover;
+}
+
+.lp-driver {
+    position: absolute;
+    top: 57%;
+    left: 46%;
+    width: 172.1739%;
+    height: 84%;
+    background: url("img/driver.png") center / cover;
+    transform-origin: 3% -3%;
+}
+
+.lp-pin {
+    position: absolute;
+    top: -98%;
+    left: 47.4%;
+    width: 7.1304%;
+    height: 146.4347%;
+    transform-origin: 50% 99%;
+}
+
+.lp-pin .top,
+.lp-pin .bott {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    background-size: cover;
+}
+
+.lp-pin .top {
+    top: 0;
+    background-image: url("img/pinTop.png");
+}
+
+.lp-pin .bott {
+    top: 50%;
+    background-image: url("img/pinBott.png");
+}
+
+/* broken pin: the two halves fly apart */
+.lp-pin.broken .top,
+.lp-pin.broken .bott {
+    opacity: 0;
+    transition: transform 700ms ease-out, opacity 700ms ease-out;
+}
+
+.lp-pin.broken .top {
+    transform: translate(-200px, -100px) rotate(-400deg);
+}
+
+.lp-pin.broken .bott {
+    transform: translate(200px, 100px) rotate(400deg);
+}
+
+/* ---- Info panel ---- */
+
+.lp-panel {
+    position: absolute;
+    bottom: 7vh;
+    left: 50%;
+    width: 400px;
+    padding: 10px 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transform: translateX(-50%);
+    transition: border-color 160ms ease;
+}
+
+.lockpick.broken .lp-panel {
+    border-color: var(--red);
+    animation: shake 320ms ease;
+}
+
+.lockpick.success .lp-panel {
+    border-color: var(--gold);
+}
+
+@keyframes shake {
+    0%, 100% { translate: 0; }
+    20% { translate: -8px; }
+    40% { translate: 7px; }
+    60% { translate: -5px; }
+    80% { translate: 3px; }
+}
+
+.lp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.lp-title {
+    color: var(--gold);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.lp-pins {
+    display: flex;
+    gap: 6px;
+}
+
+.lp-dot {
+    width: 12px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    transition: background 140ms ease;
+}
+
+.lp-dot.current {
+    border-color: var(--gold);
+}
+
+.lp-dot.life {
+    background: var(--paper);
+    border-color: var(--paper);
+}
+
+.lp-dot.lost {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--red);
+}
+
+.lp-dot.done {
+    background: var(--gold);
+    border-color: var(--gold);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+/* Pin health: drains while forcing the lock at the wrong angle */
+.lp-health {
+    height: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.lp-health-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--gold);
+    transition: background 120ms ease;
+}
+
+.lp-health-fill.low {
+    background: var(--red);
+}
+
+.lp-status {
+    min-height: 20px;
+    margin: 6px 0 4px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.lockpick.broken .lp-status {
+    color: var(--red);
+}
+
+.lockpick.success .lp-status {
+    color: var(--gold);
+}
+
+.lp-keys {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+kbd {
+    display: inline-block;
+    padding: 0 6px;
+    color: var(--paper);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 3px;
+}
+
+/* ---- Pin tumbler style (tumbler.js) ---- */
+
+.tb-wrap {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    width: 560px;
+    height: 240px;
+    transform: translate(-50%, -50%) scale(var(--tb-scale, 1));
+}
+
+.tb-lock {
+    position: relative;
+    width: 560px;
+    height: 240px;
+    filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.7));
+}
+
+/* top part of the lock, where springs and driver pins live (0 .. shear line) */
+.tb-housing {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 490px;
+    height: 132px;
+    background: linear-gradient(180deg, #3a3a3a, #262626);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px 10px 0 0;
+}
+
+/* plug: the part a key turns (shear line .. bottom) */
+.tb-plug {
+    position: absolute;
+    top: 132px;
+    left: 0;
+    width: 490px;
+    height: 100px;
+    background: linear-gradient(180deg, #1c1c1c, #0f0f0f);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+}
+
+.tb-shear {
+    position: absolute;
+    top: 131px;
+    left: 0;
+    width: 490px;
+    height: 2px;
+    background: rgba(214, 170, 72, 0.55);
+    box-shadow: 0 0 6px rgba(214, 170, 72, 0.35);
+}
+
+.tumbler.click .tb-shear {
+    animation: tb-click 380ms ease;
+}
+
+@keyframes tb-click {
+    0% { background: #ffd36b; box-shadow: 0 0 16px rgba(255, 211, 107, 0.9); }
+    100% { background: rgba(214, 170, 72, 0.55); box-shadow: 0 0 6px rgba(214, 170, 72, 0.35); }
+}
+
+/* one pin channel; children are positioned in lock px by tumbler.js */
+.tb-chan {
+    position: absolute;
+    top: 0;
+    width: 26px;
+    height: 232px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.25) 50%, rgba(0, 0, 0, 0.55));
+}
+
+.tb-spring,
+.tb-driver,
+.tb-key {
+    position: absolute;
+    left: 0;
+    width: 26px;
+}
+
+.tb-spring {
+    left: 5px;
+    width: 16px;
+    background: repeating-linear-gradient(170deg,
+        #9a9a9a 0 2px, #e6e6e6 2px 3px, transparent 3px 6px);
+}
+
+.tb-driver {
+    height: 48px;
+    background: linear-gradient(90deg, #8d8d8d, #f0f0f0 45%, #a8a8a8);
+    border-radius: 3px 3px 1px 1px;
+}
+
+.tb-key {
+    background: linear-gradient(90deg, #7c7c7c, #e0e0e0 45%, #959595);
+    border-radius: 1px 1px 10px 10px;
+}
+
+/* gold cap: the gap between key and driver pin that must reach the shear line */
+.tb-key::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, #8a6a24, #f2c75c 45%, #a07a2a);
+}
+
+.tb-chan.set .tb-driver {
+    box-shadow: 0 0 8px rgba(242, 199, 92, 0.75);
+}
+
+.tb-pick {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    transition: opacity 400ms ease;
+}
+
+.tb-pick-tip {
+    position: absolute;
+    top: 0;
+    left: -5px;
+    width: 10px;
+    height: 16px;
+    background: linear-gradient(90deg, #6d6d6d, #cfcfcf 50%, #7a7a7a);
+    border-radius: 4px 4px 0 0;
+}
+
+.tb-pick-bar {
+    position: absolute;
+    top: 12px;
+    left: -5px;
+    width: 640px;
+    height: 10px;
+    background: linear-gradient(180deg, #d8d8d8, #8a8a8a);
+    border-radius: 2px 6px 6px 2px;
+}
+
+.tb-pick.broken {
+    opacity: 0.15;
+}
+
+/* ---- Safe dial style (dial.js) ---- */
+
+.dl-wrap {
+    --dl-r: 150px;
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    transform: translate(-50%, -50%) scale(var(--dl-scale, 1));
+}
+
+.dl-dial {
+    position: relative;
+    width: calc(var(--dl-r) * 2);
+    height: calc(var(--dl-r) * 2);
+    filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.7));
+}
+
+/* outer steel ring of the safe door */
+.dl-bezel {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 35% 30%, #6a6a6a, #2b2b2b 55%, #151515 100%);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08), inset 0 6px 14px rgba(0, 0, 0, 0.7);
+}
+
+/* rotating number ring */
+.dl-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #1d1d1d 0 55%, #262626 56%, #1a1a1a 100%);
+    box-shadow: inset 0 0 0 2px rgba(210, 169, 97, 0.25);
+}
+
+.dl-tick {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 50%;
+    margin-left: -1px;
+    transform-origin: 50% 100%;
+}
+
+.dl-tick::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background: rgba(242, 231, 206, 0.45);
+}
+
+.dl-tick.mid::before {
+    height: 12px;
+    background: rgba(242, 231, 206, 0.7);
+}
+
+.dl-tick.big::before {
+    height: 18px;
+    width: 3px;
+    background: #f2e7ce;
+}
+
+.dl-num {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    margin: -12px 0 0 -20px;
+    color: #f2e7ce;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 24px;
+    text-align: center;
+}
+
+/* center knob with the current number */
+.dl-knob {
+    position: absolute;
+    inset: 32%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #8a8a8a, #3a3a3a 60%, #1e1e1e);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.15);
+}
+
+.dl-read {
+    color: #d2a961;
+    font-size: 34px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+/* fixed marker at the top */
+.dl-pointer {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    width: 0;
+    height: 0;
+    margin-left: -11px;
+    border-left: 11px solid transparent;
+    border-right: 11px solid transparent;
+    border-top: 18px solid #e0574b;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8));
+}
+
+/* the wheel lines up */
+.dl-dial.glow .dl-face {
+    box-shadow: inset 0 0 0 3px rgba(210, 169, 97, 0.9), 0 0 24px rgba(210, 169, 97, 0.55);
+}
+
+.dl-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 170px;
+}
+
+.dl-dir {
+    padding: 6px 12px;
+    color: #9fcf7a;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    background: rgba(10, 12, 10, 0.88);
+    border: 1px solid rgba(159, 207, 122, 0.45);
+    border-radius: 8px;
+}
+
+.dl-dir.left {
+    color: #8ab8e6;
+    border-color: rgba(138, 184, 230, 0.45);
+}
+
+.dl-combo {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.dl-slot {
+    min-width: 44px;
+    padding: 6px 0;
+    color: rgba(242, 231, 206, 0.45);
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    background: rgba(10, 12, 10, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+}
+
+.dl-slot.current {
+    border-color: #d2a961;
+}
+
+.dl-slot.done {
+    color: #d2a961;
+    border-color: rgba(210, 169, 97, 0.6);
+    box-shadow: 0 0 8px rgba(210, 169, 97, 0.35);
+}
+
+.dial.click .dl-combo .dl-slot.done:last-of-type {
+    animation: tb-click 380ms ease;
+}

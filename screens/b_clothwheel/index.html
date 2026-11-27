@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>b_clothwheel</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&family=Cormorant+SC:wght@500;600&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="backdrop" class="backdrop hidden"></div>
+    <main id="wheel" class="wheel hidden">
+        <svg id="ring" class="ring" viewBox="-260 -260 520 520" aria-hidden="true"></svg>
+        <div class="center">
+            <svg class="center-progress" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="47"></circle>
+            </svg>
+            <span id="center-eyebrow" class="center-eyebrow">ตู้เสื้อผ้า</span>
+            <span id="center-divider" class="center-divider"></span>
+            <span id="center-label" class="center-label"></span>
+            <span id="center-hint" class="center-hint"></span>
+        </div>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

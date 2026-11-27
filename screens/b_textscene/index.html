@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>b_textscene</title>
+    <!-- ฟอนต์ใบประกาศจับ (b_police) โหลดไม่ได้ = ใช้ฟอนต์สำรอง -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@700;800&family=Alfa+Slab+One&family=Rye&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ใบประกาศจับ: ขอบกระดาษขาด/ไหม้ (wp-rough) และหมึกลอก (wp-ink) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="wp-rough" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="7" result="t"/>
+            <feDisplacementMap in="SourceGraphic" in2="t" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="wp-ink" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="3" seed="3" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.15" result="m"/>
+            <feComposite in="SourceGraphic" in2="m" operator="in"/>
+        </filter>
+    </svg>
+
+    <!-- ข้อความในโลก (บิดด้วย matrix3d ทุกเฟรม) -->
+    <div id="world"></div>
+
+    <!-- แถบปุ่มตอนจัดวาง / ตอนมองข้อความ -->
+    <div id="hint" class="hint hidden"></div>
+
+    <!-- หน้าเขียนข้อความ -->
+    <div id="editor" class="root hidden">
+        <div class="panel">
+            <header>
+                <h1>เขียนข้อความ</h1>
+                <p class="sub">เขียนเสร็จแล้วเอาไปติดตรงไหนก็ได้ คนที่เดินผ่านจะเห็น</p>
+            </header>
+
+            <div class="field">
+                <div class="label-row">
+                    <label for="text">ข้อความ</label>
+                    <span id="count" class="count">0 / 0</span>
+                </div>
+                <textarea id="text" rows="4" placeholder="เช่น บริเวณถนนเส้นนี้มีป้ายประกาศแจ้งเตือน ห้ามนำม้าเข้ามาหรือขี่ม้าผ่านพื้นที่ดังกล่าวโดยเด็ดขาด"></textarea>
+            </div>
+
+            <div class="field">
+                <label>รูปแบบ</label>
+                <div id="styles" class="chips"></div>
+            </div>
+
+            <div class="field">
+                <label>อยู่นาน</label>
+                <div id="durations" class="chips"></div>
+            </div>
+
+            <div class="field">
+                <label>ตัวอย่าง</label>
+                <div class="stage"><div id="sample" class="card"><div class="card-text"></div></div></div>
+            </div>
+
+            <footer>
+                <button id="cancel" class="btn ghost">ยกเลิก <kbd>Esc</kbd></button>
+                <button id="submit" class="btn primary">ไปเลือกที่ติด <kbd>Ctrl + Enter</kbd></button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- หน้าอ่านข้อความ -->
+    <div id="reader" class="root hidden">
+        <div class="reader">
+            <div class="stage big"><div id="readCard" class="card"><div class="card-text"></div></div></div>
+            <div class="reader-actions">
+                <button id="delete" class="btn danger hidden">ลบข้อความนี้</button>
+                <button id="readClose" class="btn ghost">ปิด <kbd>Esc</kbd></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

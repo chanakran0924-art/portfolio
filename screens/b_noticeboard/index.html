@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>b_noticeboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="root" class="root hidden">
+        <section class="panel">
+            <header class="head">
+                <div>
+                    <div class="eyebrow" id="boardName"></div>
+                    <h1 id="heading"></h1>
+                    <div class="sub" id="countText"></div>
+                </div>
+                <div class="tools">
+                    <label class="search">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input id="search" type="text" maxlength="40">
+                    </label>
+                    <button id="newBtn" class="btn primary"><span class="plus">+</span><span id="newText"></span></button>
+                    <button id="closeBtn" class="icon-btn" aria-label="close">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <nav id="tabs" class="tabs"></nav>
+
+            <main id="notes" class="grid"></main>
+            <div id="empty" class="empty hidden">
+                <div class="empty-mark"></div>
+                <div id="emptyText"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ประกาศเต็มใบ -->
+    <div id="viewer" class="overlay hidden">
+        <article class="dialog">
+            <div class="dialog-top">
+                <span class="chip" id="vTag"></span>
+                <span class="mine-badge hidden" id="vMine"></span>
+            </div>
+            <h2 id="vTitle"></h2>
+            <div class="price big" id="vPrice"></div>
+            <div class="item-row big hidden" id="vItem"></div>
+            <p class="dialog-body" id="vBody"></p>
+            <dl class="facts" id="vFacts"></dl>
+            <div class="actions">
+                <button id="vRemove" class="btn danger"></button>
+                <span class="spacer"></span>
+                <button id="vClose" class="btn ghost"></button>
+                <button id="vInterest" class="btn primary"></button>
+            </div>
+        </article>
+    </div>
+
+    <!-- ฟอร์มติดประกาศ -->
+    <div id="form" class="overlay hidden">
+        <form class="dialog" id="postForm" autocomplete="off">
+            <h2 id="fHeading"></h2>
+            <div class="field">
+                <span class="label" id="lCategory"></span>
+                <div class="chips" id="fCategory"></div>
+            </div>
+            <div class="field" id="itemField">
+                <span class="label" id="lItem"></span>
+                <div class="picked hidden" id="picked">
+                    <img id="pImg" alt="">
+                    <div class="picked-name"><span id="pName"></span><small id="pHave"></small></div>
+                    <label class="picked-count"><small id="lCount"></small><input id="fItemCount" type="number" min="1" value="1"></label>
+                    <button type="button" id="pRemove" class="icon-btn small" aria-label="remove">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                </div>
+                <button type="button" id="pickBtn" class="pick-btn"></button>
+            </div>
+            <label class="field">
+                <span class="label" id="lTitle"></span>
+                <input id="fTitle" type="text">
+            </label>
+            <label class="field">
+                <span class="label" id="lPrice"></span>
+                <input id="fPrice" type="text">
+            </label>
+            <label class="field">
+                <span class="label"><span id="lBody"></span><span class="counter" id="bodyCount"></span></span>
+                <textarea id="fBody" rows="5"></textarea>
+            </label>
+            <div class="fee" id="fFee"></div>
+            <div class="actions">
+                <span class="spacer"></span>
+                <button type="button" id="fCancel" class="btn ghost"></button>
+                <button type="submit" id="fSubmit" class="btn primary"></button>
+            </div>
+        </form>
+    </div>
+
+    <!-- เลือกไอเทมจากกระเป๋า -->
+    <div id="picker" class="overlay hidden">
+        <div class="dialog">
+            <label class="search wide">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="invSearch" type="text" maxlength="40">
+            </label>
+            <div class="inv-grid" id="invGrid"></div>
+            <div class="inv-empty hidden" id="invEmpty"></div>
+            <div class="actions">
+                <span class="spacer"></span>
+                <button type="button" id="invClose" class="btn ghost"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

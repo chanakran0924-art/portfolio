@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>คู่มือประจำเมือง</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="book" class="book" aria-label="คู่มือประจำเมือง">
+        <div class="cover" aria-hidden="true">
+            <div class="cover-front">
+                <span class="cover-emblem icon"><svg viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1z"/><path d="M20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z"/></svg></span>
+                <strong id="cover-title">คู่มือประจำเมือง</strong>
+                <span class="cover-subtitle">คู่มือผู้เล่น</span>
+            </div>
+            <div class="cover-back"></div>
+        </div>
+        <aside class="sidebar">
+            <div class="brand-mark" aria-hidden="true">B</div>
+            <p class="eyebrow">FIELD GUIDE</p>
+            <h1 id="book-title">คู่มือประจำเมือง</h1>
+            <div class="rule"></div>
+            <nav id="section-list" aria-label="สารบัญ"></nav>
+            <p class="sidebar-note">บันทึกสำหรับผู้เดินทาง</p>
+        </aside>
+        <section class="page">
+            <header class="page-header">
+                <span class="page-label">คู่มือผู้เล่น</span>
+                <button id="close" class="close-button" type="button" aria-label="ปิดหนังสือ">ปิด <span>×</span></button>
+            </header>
+            <article id="page-content" class="page-content"></article>
+            <footer class="page-footer">
+                <span>คู่มือประจำเมือง</span>
+                <span id="page-number"></span>
+            </footer>
+        </section>
+    </main>
+    <script src="book-data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

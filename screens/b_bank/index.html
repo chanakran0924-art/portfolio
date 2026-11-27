@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- เควสขยายตู้เซฟ แสดงขวาจอ ใต้กล่องสถานะของ b_status -->
+    <div class="quest" id="quest">
+        <div class="quest-head">
+            <svg class="quest-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M9 11h7M9 14.5h7M9 18h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span class="quest-eyebrow">เควสธนาคาร</span>
+            <span class="quest-count" id="quest-count"></span>
+        </div>
+        <div class="quest-title" id="quest-title"></div>
+        <div class="quest-step" id="quest-step"></div>
+        <ul class="quest-items" id="quest-items"></ul>
+        <div class="quest-meta">
+            <span class="quest-dist" id="quest-dist"></span>
+            <span class="quest-wait" id="quest-wait"></span>
+        </div>
+        <div class="quest-bar"><i id="quest-bar"></i></div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

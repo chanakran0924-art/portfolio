@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>b_buffalofight</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- battle: team hud and skill wheel, only fighters get a match -->
+    <div id="battle" class="hidden">
+        <div id="board">
+            <div class="team" data-team="1"></div>
+            <div class="middle">
+                <span id="turn"></span>
+                <span id="timer"></span>
+            </div>
+            <div class="team right" data-team="2"></div>
+            <p id="log"></p>
+            <div id="banner" class="hidden"></div>
+        </div>
+
+        <!-- skill wheel, bottom right like a mobile action game -->
+        <div id="skills" class="hidden">
+            <div id="skill-info">
+                <span id="skill-title"></span>
+                <span id="skill-hint"></span>
+            </div>
+            <div id="skill-list"></div>
+            <!-- hold R to forfeit, the ring fills while held -->
+            <div id="forfeit">
+                <svg viewBox="0 0 64 64"><path d="M18 56V8M18 10h28l-6 9 6 9H18" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- host menu: create a room or join a team -->
+    <div id="menu" class="hidden">
+        <section class="panel">
+            <header>
+                <div>
+                    <h1>สนามควายชน</h1>
+                    <span class="muted">เงินในกระเป๋า <b id="money">$0</b></span>
+                </div>
+                <button id="close" title="ปิด (Esc)">✕</button>
+            </header>
+
+            <!-- room list -->
+            <div id="list-view" class="hidden">
+                <div class="list-head">
+                    <h3>ห้องทั้งหมด</h3>
+                    <button id="to-create" class="primary">+ สร้างห้อง</button>
+                </div>
+                <div id="rooms"></div>
+            </div>
+
+            <!-- create a room -->
+            <div id="create-view" class="hidden">
+                <div class="form-row">
+                    <label><span>ชื่อห้อง</span><input id="room-name" type="text" placeholder="เช่น ควายชนวันศุกร์"></label>
+                    <label><span>รหัสผ่าน <span class="muted">(เว้นว่าง = ห้องสาธารณะ)</span></span><input id="room-password" type="text" autocomplete="off"></label>
+                </div>
+                <h3>เลือกโหมด</h3>
+                <div id="modes"></div>
+                <div class="create-row">
+                    <div id="stake-row">
+                        <label for="stake">เดิมพันต่อคน <span id="limits" class="muted"></span></label>
+                        <input id="stake" type="number" inputmode="numeric" min="0" step="1">
+                    </div>
+                    <p id="create-note" class="muted"></p>
+                    <button id="create-back">กลับ</button>
+                    <button id="create" class="primary">เปิดห้อง</button>
+                </div>
+            </div>
+
+            <!-- inside a room -->
+            <div id="lobby-view" class="hidden">
+                <p id="lobby-info" class="notice gold"></p>
+                <div id="teams">
+                    <div class="lobby-team" data-team="1"><h3>ทีม A</h3><div class="slots"></div></div>
+                    <div class="versus">VS</div>
+                    <div class="lobby-team" data-team="2"><h3>ทีม B</h3><div class="slots"></div></div>
+                </div>
+                <footer>
+                    <p id="lobby-note" class="muted"></p>
+                    <button id="room-back">กลับ</button>
+                    <button id="leave">ออกจากห้อง</button>
+                    <button id="start" class="primary">เริ่มเกม</button>
+                </footer>
+            </div>
+        </section>
+    </div>
+
+    <!-- buffalo select: the real buffalo stands in the middle of the screen (game camera), the ui sits around it -->
+    <div id="select" class="hidden">
+        <div id="select-drag" title="ลากเพื่อหมุน"></div>
+
+        <div class="select-top">
+            <div class="select-team" data-team="1"></div>
+            <div class="select-center">
+                <span class="select-vs">VS</span>
+                <span id="select-timer"></span>
+                <span class="muted">เลือกควายของคุณ</span>
+            </div>
+            <div class="select-team right" data-team="2"></div>
+        </div>
+
+        <aside id="select-detail">
+            <h2 id="detail-name"></h2>
+            <p id="detail-desc" class="muted"></p>
+            <button id="lock" class="primary">ยืนยัน</button>
+            <p class="muted drag-hint">ลากเมาส์ตรงกลางจอเพื่อหมุนควาย</p>
+        </aside>
+
+        <div id="roster"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>b_medcall</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="death" class="death hidden">
+        <div class="shade" aria-hidden="true"></div>
+
+        <!-- แถบล่างจอ: หัวเรื่อง + เวลา / เส้น (เวลาที่ผ่าน + กดค้าง E) / ปุ่ม -->
+        <section class="bar" aria-live="polite">
+            <div class="top">
+                <div class="heading">
+                    <p id="eyebrow" class="eyebrow"></p>
+                    <h1 id="title" class="title">คุณหมดสติ</h1>
+                </div>
+                <div id="timer-block" class="timer-block">
+                    <span id="timer-label" class="timer-label">เกิดใหม่ได้ใน</span>
+                    <span id="timer" class="timer">5:00</span>
+                </div>
+            </div>
+
+            <div class="line" aria-hidden="true">
+                <span id="line-time" class="line-time"></span>
+                <span id="line-hold" class="line-hold"></span>
+            </div>
+
+            <div id="actions" class="actions">
+                <div id="call" class="action call">
+                    <span class="key" id="call-key">G</span>
+                    <div class="action-text">
+                        <b id="call-title">เรียกหมอ</b>
+                        <small id="call-sub"></small>
+                    </div>
+                    <span id="call-chip" class="chip hidden">รับเคสแล้ว</span>
+                </div>
+
+                <p id="carried" class="carried hidden"></p>
+
+                <div id="respawn" class="action respawn locked">
+                    <div class="action-text right">
+                        <b id="respawn-title">กดค้างเพื่อเกิดใหม่</b>
+                        <small id="respawn-sub"></small>
+                    </div>
+                    <span class="key" id="respawn-key">E</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ---------------------------------------------------------------- เมนูแพทย์ (F7) -->
+    <div id="menu" class="menu-layer hidden">
+        <section class="menu" role="dialog" aria-labelledby="menu-title">
+            <header class="menu-head">
+                <div>
+                    <h2 id="menu-title" class="menu-title">เมนูแพทย์</h2>
+                    <p id="menu-sub" class="menu-sub">คนที่ต้องการความช่วยเหลือ</p>
+                </div>
+                <span id="menu-count" class="menu-count">0</span>
+            </header>
+            <div class="duty-row">
+                <span id="duty-status" class="duty-status"><i class="dot"></i><span id="duty-label">นอกเวร</span></span>
+                <button id="duty-btn" class="duty-btn">เข้าเวร</button>
+            </div>
+            <div class="menu-line" aria-hidden="true"></div>
+            <ul id="menu-list" class="menu-list"></ul>
+            <p id="menu-empty" class="menu-empty hidden"></p>
+            <footer class="menu-foot">
+                <span id="menu-close-hint" class="menu-hint">ESC ปิด</span>
+            </footer>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

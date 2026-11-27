@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lockpick</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="lockpick" class="lockpick" aria-hidden="true">
+        <!-- Images and lock layout from redm_lockpick (see CREDITS.md) -->
+        <div id="lp-wrap" class="lp-wrap">
+            <img src="img/collar.png" alt="" id="lp-collar" class="lp-collar">
+            <div id="lp-cylinder" class="lp-cylinder"></div>
+            <div id="lp-driver" class="lp-driver"></div>
+            <div id="lp-pin" class="lp-pin">
+                <div class="top"></div>
+                <div class="bott"></div>
+            </div>
+        </div>
+
+        <section class="lp-panel">
+            <header class="lp-head">
+                <span id="lp-title" class="lp-title"></span>
+                <span id="lp-pins" class="lp-pins"></span>
+            </header>
+            <div class="lp-health"><div id="lp-health-fill" class="lp-health-fill"></div></div>
+            <p id="lp-status" class="lp-status"></p>
+            <footer class="lp-keys">
+                <span><kbd>เมาส์</kbd> <span id="lp-hint-move"></span></span>
+                <span><kbd>SPACE</kbd> <span id="lp-hint-turn"></span></span>
+                <span><kbd>ESC</kbd> <span id="lp-cancel"></span></span>
+            </footer>
+        </section>
+    </main>
+
+    <!-- Pin tumbler style (style = 'tumbler'), drawn with CSS -->
+    <main id="tumbler" class="lockpick tumbler" aria-hidden="true">
+        <div class="tb-wrap">
+            <div id="tb-lock" class="tb-lock">
+                <div class="tb-housing"></div>
+                <div class="tb-plug"></div>
+                <div class="tb-shear"></div>
+                <div id="tb-pick" class="tb-pick"><div class="tb-pick-tip"></div><div class="tb-pick-bar"></div></div>
+            </div>
+        </div>
+
+        <section class="lp-panel">
+            <header class="lp-head">
+                <span id="tb-title" class="lp-title"></span>
+                <span id="tb-pins" class="lp-pins"></span>
+            </header>
+            <div class="lp-health"><div id="tb-health-fill" class="lp-health-fill"></div></div>
+            <p id="tb-status" class="lp-status"></p>
+            <footer class="lp-keys">
+                <span><kbd>A D</kbd> <span id="tb-hint-move"></span></span>
+                <span><kbd>SPACE</kbd> <span id="tb-hint-push"></span></span>
+                <span><kbd>ESC</kbd> <span id="tb-cancel"></span></span>
+            </footer>
+        </section>
+    </main>
+
+    <!-- Safe dial style (style = 'dial'), drawn with CSS -->
+    <main id="dial" class="lockpick dial" aria-hidden="true">
+        <div class="dl-wrap">
+            <div id="dl-dial" class="dl-dial">
+                <div class="dl-bezel"></div>
+                <div id="dl-face" class="dl-face"></div>
+                <div class="dl-knob"><span id="dl-read" class="dl-read">00</span></div>
+                <div class="dl-pointer"></div>
+            </div>
+            <div class="dl-side">
+                <div id="dl-dir" class="dl-dir"></div>
+                <div id="dl-combo" class="dl-combo"></div>
+            </div>
+        </div>
+
+        <section class="lp-panel">
+            <header class="lp-head">
+                <span id="dl-title" class="lp-title"></span>
+                <span id="dl-pins" class="lp-pins"></span>
+            </header>
+            <p id="dl-status" class="lp-status"></p>
+            <footer class="lp-keys">
+                <span><kbd>A D</kbd> <span id="dl-hint-move"></span></span>
+                <span><kbd>SPACE</kbd> <span id="dl-hint-lock"></span></span>
+                <span><kbd>ESC</kbd> <span id="dl-cancel"></span></span>
+            </footer>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+    <script src="tumbler.js"></script>
+    <script src="dial.js"></script>
+</body>
+</html>

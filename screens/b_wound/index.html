@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>b_wound</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ข้อความลอยตามตัว (แผลของคนรอบข้าง) -->
+    <div id="overlay" class="overlay" aria-hidden="true"></div>
+
+    <div id="exam" class="exam hidden">
+        <section class="card" role="dialog" aria-labelledby="title">
+            <!-- ---------------------------------------------------------------- โฮโลแกรมร่างกาย -->
+            <div class="stage">
+                <div class="grid" aria-hidden="true"></div>
+                <div class="sweep" aria-hidden="true"></div>
+                <span class="side side-r" id="side-r">ขวา</span>
+                <span class="side side-l" id="side-l">ซ้าย</span>
+                <!-- มองจากด้านหน้า: ขวาของคนไข้อยู่ซ้ายจอ -->
+                <svg id="body" class="body" viewBox="0 0 200 440" aria-label="ร่างกาย">
+                    <ellipse data-part="head" cx="100" cy="36" rx="22" ry="27"/>
+                    <rect data-part="neck" x="89" y="62" width="22" height="20" rx="6"/>
+                    <path data-part="chest" d="M60 86 C80 78 120 78 140 86 L142 148 C120 154 80 154 58 148 Z"/>
+                    <path data-part="abdomen" d="M58 152 C80 158 120 158 142 152 L136 214 C116 224 84 224 64 214 Z"/>
+                    <path data-part="right_arm" d="M56 88 C44 92 38 104 36 122 L28 200 C26 222 28 246 32 262 L44 262 C46 244 48 224 50 204 L56 146 Z"/>
+                    <path data-part="left_arm" d="M144 88 C156 92 162 104 164 122 L172 200 C174 222 172 246 168 262 L156 262 C154 244 152 224 150 204 L144 146 Z"/>
+                    <path data-part="right_leg" d="M66 220 C78 228 90 230 98 228 L96 320 L92 418 L72 418 L70 320 Z"/>
+                    <path data-part="left_leg" d="M134 220 C122 228 110 230 102 228 L104 320 L108 418 L128 418 L130 320 Z"/>
+                    <g id="markers"></g>
+                </svg>
+                <p id="part-tip" class="part-tip"></p>
+            </div>
+
+            <!-- ---------------------------------------------------------------- ผลตรวจ -->
+            <div class="panel" id="panel">
+                <header class="head">
+                    <p id="eyebrow" class="eyebrow">ผลการตรวจร่างกาย</p>
+                    <h1 id="title" class="title">ตรวจร่างกาย</h1>
+                    <div id="chips" class="chips"></div>
+                </header>
+
+                <div class="filter">
+                    <span id="filter-label" class="filter-label">ทุกส่วน</span>
+                    <button id="filter-clear" class="link hidden" type="button">×</button>
+                </div>
+
+                <ul id="list" class="list"></ul>
+                <p id="empty" class="empty hidden"></p>
+
+                <footer class="foot">
+                    <!-- ปุ่มรักษาตามวิธี (ฉีดยา / เย็บแผล) สร้างจาก app.js -->
+                    <div id="treat-actions" class="treat-actions"></div>
+                    <p id="treat-hint" class="treat-hint"></p>
+                    <span id="close-hint" class="hint">ESC ปิด</span>
+                </footer>
+            </div>
+
+            <!-- ---------------------------------------------------------------- มินิเกมฉีดยา -->
+            <div class="panel game hidden" id="game">
+                <header class="head">
+                    <p class="eyebrow" id="game-eyebrow">ฉีดยา</p>
+                    <h1 class="title" id="game-title">ฉีดยา</h1>
+                    <p class="game-hint" id="game-hint"></p>
+                </header>
+
+                <div class="rounds" id="rounds"></div>
+
+                <!-- ฉีดยา: เข็มวิ่งไปกลับ หยุดในเส้นเลือด -->
+                <div class="arm" id="arm">
+                    <div class="skin" aria-hidden="true"></div>
+                    <div class="vein" id="vein"></div>
+                    <div class="needle" id="needle"><i></i></div>
+                </div>
+
+                <!-- ล้างแผล: กดเมาส์ค้างถูคราบรอบแผลจนหมด -->
+                <div class="stitch clean hidden" id="clean">
+                    <div class="skin" aria-hidden="true"></div>
+                    <svg class="stitch-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        <path class="cut" d="M6 52 L16 46 L27 54 L38 45 L50 53 L62 46 L73 54 L84 47 L94 51"/>
+                    </svg>
+                    <div id="dirt"></div>
+                </div>
+
+                <!-- พันแผล: ค้างเพื่อดึงผ้าให้ตึง ปล่อยในช่องเขียว -->
+                <div class="band hidden" id="band">
+                    <div class="band-zone" id="band-zone"></div>
+                    <div class="band-fill" id="band-fill"></div>
+                    <span class="band-label" id="band-label"></span>
+                </div>
+
+                <!-- เย็บแผล: จุดเย็บสลับสองฝั่งแผล วงแหวนหดเข้าหาจุด -->
+                <div class="stitch hidden" id="stitch">
+                    <div class="skin" aria-hidden="true"></div>
+                    <svg class="stitch-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        <path class="cut" d="M6 52 L16 46 L27 54 L38 45 L50 53 L62 46 L73 54 L84 47 L94 51"/>
+                        <g id="threads"></g>
+                    </svg>
+                    <div id="stitch-points"></div>
+                </div>
+
+                <div class="timebar"><span id="timebar"></span></div>
+                <p class="game-result" id="game-result"></p>
+
+                <footer class="foot">
+                    <span class="hint" id="game-cancel">ESC ยกเลิก</span>
+                </footer>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

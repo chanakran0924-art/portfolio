@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ข้อตกลงการใช้บริการ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="sheet" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+        <header class="sheet-header">
+            <div class="brand-mark" aria-hidden="true">B</div>
+            <div class="heading">
+                <p class="eyebrow" id="terms-server"></p>
+                <h1 id="terms-title"></h1>
+            </div>
+            <span class="version" id="terms-version"></span>
+        </header>
+
+        <article class="sheet-body" id="terms-body" tabindex="0"></article>
+
+        <footer class="sheet-footer" id="footer-accept">
+            <p class="scroll-hint" id="scroll-hint">เลื่อนอ่านให้จบก่อน จึงจะกดยอมรับได้</p>
+            <label class="agree" id="agree-row">
+                <input type="checkbox" id="agree" disabled>
+                <span class="box" aria-hidden="true"></span>
+                <span>ฉันอ่านและยอมรับข้อตกลงการใช้บริการทั้งหมด</span>
+            </label>
+            <p class="error" id="error" hidden></p>
+            <div class="actions">
+                <button type="button" class="btn btn-ghost" id="decline">ไม่ยอมรับ</button>
+                <button type="button" class="btn btn-primary" id="accept" disabled>ยืนยัน</button>
+            </div>
+        </footer>
+
+        <footer class="sheet-footer sheet-footer-readonly" id="footer-readonly" hidden>
+            <span class="readonly-note">คุณยอมรับข้อตกลงนี้แล้ว</span>
+            <button type="button" class="btn btn-primary" id="close">ปิด</button>
+        </footer>
+    </main>
+    <script src="terms.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

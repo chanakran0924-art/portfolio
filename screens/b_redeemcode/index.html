@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+    <title>Redeem Code</title>
+</head>
+<body>
+    <!-- ช่องกรอกโค้ดของผู้เล่น -->
+    <div id="redeem" class="overlay" hidden>
+        <form class="card redeem-card" id="redeem-form" autocomplete="off" novalidate>
+            <header class="card-head">
+                <div><small>REDEEM CODE</small><h1>กรอกโค้ดรับของ</h1></div>
+                <button type="button" class="x" data-close aria-label="ปิด">&times;</button>
+            </header>
+            <input id="redeem-input" class="code-input" maxlength="32" placeholder="CODE" spellcheck="false">
+            <p class="msg" id="redeem-msg" role="status"></p>
+            <ul class="got" id="redeem-got" hidden></ul>
+            <footer class="card-foot">
+                <span class="hint">ESC ปิด · ของจะเข้ากระเป๋าทันที</span>
+                <button type="submit" class="btn pri" id="redeem-btn">รับของ</button>
+            </footer>
+        </form>
+    </div>
+
+    <!-- หน้าจัดการโค้ดของแอดมิน -->
+    <div id="admin" class="overlay" hidden>
+        <div class="card admin-card">
+            <header class="card-head">
+                <div><small>REDEEM CODE · ADMIN</small><h1>จัดการโค้ดรับของ</h1></div>
+                <button type="button" class="x" data-close aria-label="ปิด">&times;</button>
+            </header>
+            <div class="admin-body">
+                <form id="create-form" class="create" autocomplete="off" novalidate>
+                    <h2>สร้างโค้ดใหม่</h2>
+                    <div class="field">
+                        <label for="c-code">โค้ด <small>เว้นว่าง = สุ่มให้</small></label>
+                        <div class="row">
+                            <input id="c-code" class="mono" maxlength="32" placeholder="สุ่มอัตโนมัติ" spellcheck="false">
+                            <button type="button" class="btn" id="c-random">สุ่ม</button>
+                        </div>
+                    </div>
+                    <div class="field two">
+                        <div>
+                            <label for="c-uses">จำนวนคนที่รับได้ <small>0 = ไม่จำกัด</small></label>
+                            <input id="c-uses" type="number" min="0" step="1" value="1">
+                        </div>
+                        <div>
+                            <label for="c-dur">ใช้ได้นาน <small>0 = ไม่หมดอายุ</small></label>
+                            <div class="row">
+                                <input id="c-dur" type="number" min="0" step="1" value="7">
+                                <select id="c-unit">
+                                    <option value="minute">นาที</option>
+                                    <option value="hour">ชั่วโมง</option>
+                                    <option value="day" selected>วัน</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="c-search">ไอเทมที่ได้รับ <small id="c-items-count"></small></label>
+                        <div class="picker">
+                            <input id="c-search" placeholder="ค้นหาชื่อไอเทม แล้วคลิกเพื่อเพิ่ม" spellcheck="false">
+                            <div id="c-suggest" class="suggest" hidden></div>
+                        </div>
+                        <ul id="c-items" class="items"></ul>
+                    </div>
+                    <p class="msg" id="create-msg" role="status"></p>
+                    <div id="created" class="created" hidden>
+                        <span>สร้างโค้ดแล้ว</span>
+                        <b id="created-code" class="mono"></b>
+                        <button type="button" class="btn" id="created-copy">คัดลอก</button>
+                    </div>
+                    <button type="submit" class="btn pri wide" id="create-btn">สร้างโค้ด</button>
+                </form>
+
+                <section class="codes">
+                    <div class="codes-head">
+                        <h2>โค้ดทั้งหมด <small id="code-count"></small></h2>
+                        <input id="code-filter" placeholder="ค้นหาโค้ด / ไอเทม" spellcheck="false">
+                    </div>
+                    <div id="code-list" class="code-list"></div>
+                </section>
+            </div>
+        </div>
+        <div id="claims" class="modal" hidden></div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="app.js"></script>
+</body>
+</html>

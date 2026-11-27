@@ -1,0 +1,1090 @@
+@font-face {
+    font-family: "Noto Sans Thai";
+    src: url("fonts/NotoSansThai.ttf") format("truetype");
+    font-style: normal;
+}
+
+/* same dark look as b_barbershop / b_clothing */
+:root {
+    --bg: rgba(10, 10, 10, 0.88);
+    --surface: rgba(255, 255, 255, 0.05);
+    --surface-hover: rgba(255, 255, 255, 0.1);
+    --line: rgba(255, 255, 255, 0.07);
+    --line-strong: rgba(255, 255, 255, 0.3);
+    --text: #f4f4f4;
+    --soft: rgba(255, 255, 255, 0.7);
+    --muted: rgba(255, 255, 255, 0.45);
+    --gold: #e0b45a;
+    --red: #c9533f;
+    --green: #6fae5a;
+    --blue: #5a8fc9;
+    --radius: 6px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+    color: var(--text);
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+}
+
+button:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: var(--line-strong);
+}
+
+button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+button.primary {
+    padding: 11px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1408;
+    background: var(--gold);
+    border-color: var(--gold);
+}
+
+button.primary:hover:not(:disabled) {
+    background: #ecc673;
+    border-color: #ecc673;
+}
+
+.bar {
+    position: relative;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.bar .fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    transition: width 0.4s ease-out;
+}
+
+/* ---------------------------------------------------------------- battle */
+
+:root {
+    --team-a: #d2693c;
+    --team-b: #4f8fd1;
+}
+
+#board {
+    position: fixed;
+    top: 2.5vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(900px, 96vw);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: start;
+    gap: 6px 18px;
+    padding: 12px 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    /* ไม่ใช้ backdrop-filter: กรอบนี้ค้างบนจอตลอดแมตช์ การ์ดจอต้องเบลอฉากเกมทุกเฟรม (พื้นหลังทึบ 88% อยู่แล้ว) */
+}
+
+#board .team {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-left: 3px solid var(--team-a);
+    padding-left: 10px;
+}
+
+#board .team.right {
+    border-left: 0;
+    border-right: 3px solid var(--team-b);
+    padding-left: 0;
+    padding-right: 10px;
+}
+
+.fighter {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.fighter .who {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.team.right .fighter .who {
+    flex-direction: row-reverse;
+}
+
+.fighter .buffalo {
+    font-weight: 700;
+}
+
+.fighter .player {
+    font-size: 12px;
+}
+
+.fighter .tag {
+    font-size: 10px;
+    padding: 0 6px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+}
+
+.fighter .tag.block {
+    color: var(--blue);
+}
+
+.fighter .tag.ko {
+    color: var(--red);
+}
+
+.fighter .bar.hp {
+    height: 12px;
+}
+
+.fighter .hp .fill {
+    background: var(--red);
+}
+
+.fighter .hp .value {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.fighter .bar.stamina {
+    height: 4px;
+}
+
+.fighter .stamina .fill {
+    background: var(--blue);
+}
+
+.team.right .fighter .bar {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.fighter.mine .buffalo {
+    color: var(--gold);
+}
+
+.fighter.down {
+    opacity: 0.4;
+}
+
+.float {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+    font-weight: 800;
+    color: #ff7a5c;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    animation: rise 1.2s ease-out forwards;
+    pointer-events: none;
+}
+
+.float.miss {
+    color: var(--soft);
+}
+
+@keyframes rise {
+    from { opacity: 1; transform: translate(-50%, 0); }
+    to   { opacity: 0; transform: translate(-50%, -24px); }
+}
+
+#board .middle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 80px;
+    padding-top: 4px;
+}
+
+#turn {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+#timer {
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+#log {
+    grid-column: 1 / -1;
+    min-height: 18px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--soft);
+}
+
+#banner {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold);
+}
+
+
+/* skill wheel: one big main skill in the corner, the rest on an arc around it */
+#skills {
+    position: fixed;
+    right: 2vw;
+    bottom: 3vh;
+    width: 400px;
+    height: 380px;
+    pointer-events: none;
+}
+
+#skills > * {
+    pointer-events: auto;
+}
+
+#skill-info {
+    position: absolute;
+    right: 8px;
+    top: 0;
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    text-align: right;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+}
+
+#skill-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gold);
+}
+
+#skill-hint {
+    font-size: 13px;
+    color: var(--soft);
+    line-height: 1.4;
+}
+
+.skill {
+    --size: 92px;
+    --c1: #ffb15c;
+    --c2: #b4361b;
+    --glow: rgba(255, 140, 60, 0.9);
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 3px solid #1a120b;
+    background:
+        radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.35), transparent 45%),
+        radial-gradient(circle at 50% 45%, var(--c1), var(--c2) 62%, #140c07 100%);
+    box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.14),
+        0 8px 20px rgba(0, 0, 0, 0.65),
+        inset 0 -10px 18px rgba(0, 0, 0, 0.55);
+    transform: translate(-50%, -50%);
+    transition: box-shadow 0.12s, filter 0.2s;
+    pointer-events: none; /* played with the keyboard, the wheel only shows state */
+}
+
+.skill.main {
+    --size: 132px;
+}
+
+.skill svg.icon {
+    width: 56%;
+    height: 56%;
+    color: #fff8ec;
+    filter: drop-shadow(0 0 6px var(--glow)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+}
+
+/* not enough stamina or the fight has not started */
+.skill.off {
+    filter: grayscale(0.85) brightness(0.5);
+}
+
+/* block held */
+.skill.active {
+    filter: none;
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 0 0 3px var(--gold), inset 0 -10px 18px rgba(0, 0, 0, 0.55);
+}
+
+/* แสงกระพริบตอนกดค้าง: เงาคงที่ แล้วกระพริบด้วย opacity (ไม่ต้องวาด box-shadow ใหม่ทุกเฟรม) */
+.skill.active::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 30px rgba(224, 180, 90, 1);
+    pointer-events: none;
+    will-change: opacity;
+    animation: active 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes active {
+    from { opacity: 0.45; }
+    to   { opacity: 1; }
+}
+
+/* cooldown: a dark sweep over the orb plus the seconds left */
+.skill .cd {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+}
+
+.skill .cd-text {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 2px 6px #000;
+}
+
+.skill.main .cd-text {
+    font-size: 34px;
+}
+
+.skill .key,
+.skill .cost {
+    position: absolute;
+    bottom: -2px;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: #15100b;
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    border-radius: 8px;
+    z-index: 2;
+}
+
+.skill .key {
+    left: -4px;
+}
+
+.skill .cost {
+    right: -6px;
+    border-radius: 999px;
+    border-color: var(--blue);
+    color: #bcd6f2;
+}
+
+.skill .label {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 4px #000, 0 0 8px rgba(0, 0, 0, 0.8);
+}
+
+.skill.charge { --c1: #ffc06a; --c2: #c2401c; --glow: rgba(255, 150, 60, 0.95); }
+.skill.gore   { --c1: #ff8a7a; --c2: #8e1d24; --glow: rgba(255, 90, 80, 0.95); }
+.skill.block  { --c1: #8fc4ff; --c2: #1f4f8f; --glow: rgba(110, 180, 255, 0.95); }
+.skill.dodge  { --c1: #8ff0c8; --c2: #17785a; --glow: rgba(90, 230, 170, 0.95); }
+
+/* hold R to forfeit: the red fill grows while the key is held */
+#forfeit {
+    --hold: 0;
+    position: absolute;
+    left: 34px;
+    bottom: 18px;
+    width: 58px;
+    height: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border-radius: 50%;
+    color: var(--soft);
+    background:
+        conic-gradient(rgba(201, 83, 63, 0.9) calc(var(--hold) * 360deg), transparent 0),
+        radial-gradient(circle at 50% 40%, #3a332c, #15100b 80%);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+}
+
+#forfeit.holding {
+    color: #fff;
+    border-color: #ff9c86;
+}
+
+#forfeit svg {
+    width: 22px;
+    height: 22px;
+}
+
+#forfeit span {
+    font-size: 10px;
+}
+
+
+/* ---------------------------------------------------------------- menu */
+
+#menu {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.panel {
+    width: min(760px, 94vw);
+    max-height: 92vh;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.panel header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.panel h1 {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.panel h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--soft);
+}
+
+#close {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+}
+
+.notice {
+    padding: 10px 14px;
+    font-size: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.notice.gold {
+    color: var(--gold);
+    background: rgba(224, 180, 90, 0.08);
+    border-color: rgba(224, 180, 90, 0.3);
+}
+
+.list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.list-head h3 {
+    margin: 0;
+}
+
+#to-create {
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+#rooms {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 52vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.room {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 22px 1fr auto auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.room .lock {
+    color: var(--gold);
+    font-size: 14px;
+}
+
+.room .title b {
+    display: block;
+    font-size: 15px;
+}
+
+.room .title span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.room .mode-tag {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--gold);
+}
+
+.room .players {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+}
+
+.room .state {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+}
+
+.state.lobby { color: var(--green); }
+.state.select { color: var(--gold); }
+.state.fight { color: var(--red); }
+
+.room-pass {
+    display: flex;
+    gap: 6px;
+    padding: 0 14px 10px;
+}
+
+.room-pass input,
+.form-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    outline: none;
+}
+
+.room-pass input:focus,
+.form-row input:focus {
+    border-color: var(--line-strong);
+}
+
+.room-pass button {
+    padding: 0 16px;
+}
+
+.empty-list {
+    padding: 28px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.form-row label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+}
+
+#create-back,
+#room-back {
+    padding: 11px 16px;
+}
+
+#modes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.mode {
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.mode b {
+    font-size: 26px;
+    letter-spacing: 1px;
+}
+
+.mode span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.mode.picked {
+    border-color: var(--gold);
+    background: rgba(224, 180, 90, 0.1);
+}
+
+.mode.picked b {
+    color: var(--gold);
+}
+
+.create-row,
+#lobby-view footer {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+#stake-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#stake-row label {
+    font-size: 13px;
+}
+
+#stake {
+    width: 160px;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    outline: none;
+}
+
+#stake:focus {
+    border-color: var(--line-strong);
+}
+
+#create-note,
+#lobby-note {
+    flex: 1;
+    padding-bottom: 10px;
+}
+
+#create,
+#start {
+    min-width: 150px;
+}
+
+#leave {
+    padding: 11px 16px;
+}
+
+#teams {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: start;
+}
+
+.lobby-team h3 {
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--team-a);
+}
+
+.lobby-team[data-team="2"] h3 {
+    border-color: var(--team-b);
+}
+
+.slots {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.slot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 8px 12px;
+    font-size: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.slot.me {
+    border-color: var(--gold);
+}
+
+.slot .crown {
+    color: var(--gold);
+    font-size: 12px;
+}
+
+.slot.empty {
+    justify-content: center;
+    color: var(--muted);
+    border-style: dashed;
+}
+
+button.slot.empty {
+    width: 100%;
+    font-size: 13px;
+}
+
+button.slot.empty:hover:not(:disabled) {
+    color: var(--text);
+}
+
+.versus {
+    align-self: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- buffalo select */
+
+/* the middle stays clear: the game camera shows the real buffalo there, only the edges get dark bands */
+#select {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 2vh 2vw;
+    padding: 3vh 3vw;
+    background:
+        linear-gradient(180deg, rgba(10, 7, 4, 0.85) 0%, rgba(10, 7, 4, 0) 26%),
+        linear-gradient(0deg, rgba(10, 7, 4, 0.9) 0%, rgba(10, 7, 4, 0) 28%),
+        linear-gradient(90deg, rgba(10, 7, 4, 0.75) 0%, rgba(10, 7, 4, 0) 30%);
+}
+
+#select-drag {
+    position: absolute;
+    inset: 22vh 20vw 22vh 26vw;
+    cursor: grab;
+}
+
+#select-drag:active {
+    cursor: grabbing;
+}
+
+#select > *:not(#select-drag) {
+    position: relative;
+}
+
+.select-top {
+    grid-column: 1 / -1;
+}
+
+#roster {
+    grid-column: 1 / -1;
+}
+
+.select-top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 2vw;
+    align-items: start;
+}
+
+.select-team {
+    display: flex;
+    gap: 10px;
+}
+
+.select-team.right {
+    flex-direction: row-reverse;
+}
+
+.pick-card {
+    position: relative;
+    width: 150px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.45);
+    border: 2px solid var(--team-a);
+    border-radius: var(--radius);
+}
+
+.select-team.right .pick-card {
+    border-color: var(--team-b);
+}
+
+.pick-card .art {
+    height: 140px;
+    padding: 4px;
+    display: grid;
+    place-items: center;
+}
+
+.pick-card .art svg {
+    width: 92%;
+}
+
+.pick-card .art.empty {
+    font-size: 40px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.15);
+}
+
+.pick-card .name {
+    padding: 6px 8px 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.pick-card .player {
+    padding: 0 8px 8px;
+    font-size: 12px;
+    color: var(--soft);
+}
+
+.pick-card .ready {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #13210f;
+    background: var(--green);
+    border-radius: 999px;
+}
+
+.pick-card.me .name {
+    color: var(--gold);
+}
+
+.select-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.select-vs {
+    font-size: 54px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--gold);
+    text-shadow: 0 4px 0 #6b3f12, 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+
+#select-timer {
+    font-size: 30px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+#select-detail {
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 22px;
+    background: rgba(0, 0, 0, 0.72);
+    border: 1px solid rgba(224, 180, 90, 0.25);
+    border-left: 3px solid var(--gold);
+    border-radius: var(--radius);
+}
+
+#select-detail #lock {
+    margin-top: 14px;
+}
+
+.drag-hint {
+    margin-top: 4px;
+    font-size: 12px;
+    text-align: center;
+}
+
+#detail-name {
+    font-size: 30px;
+    font-weight: 800;
+}
+
+#detail-desc {
+    margin: 2px 0 12px;
+    font-size: 14px;
+}
+
+#lock {
+    min-width: 150px;
+    padding: 16px 22px;
+    font-size: 18px;
+}
+
+#lock.done {
+    color: #13210f;
+    background: var(--green);
+    border-color: var(--green);
+}
+
+#roster {
+    justify-self: center;
+    display: flex;
+    gap: 12px;
+}
+
+/* the card pictures already carry their own frame */
+.card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+}
+
+.tile .art,
+.pick-card .art {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.tile .art .card-img,
+.pick-card .art .card-img {
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+}
+
+.tile {
+    position: relative;
+    width: 150px;
+    height: 196px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.tile .art {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 6px 4px 2px;
+}
+
+.tile .art svg {
+    width: 90%;
+}
+
+.tile .name {
+    padding: 4px 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.tile:hover:not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+}
+
+.tile.picked {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px var(--gold), 0 0 22px rgba(224, 180, 90, 0.5);
+}
+
+.tile .marks {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    display: flex;
+    gap: 3px;
+}
+
+.tile .mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--team-a);
+    border: 1px solid rgba(0, 0, 0, 0.6);
+}
+
+.tile .mark.b {
+    background: var(--team-b);
+}

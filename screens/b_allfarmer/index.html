@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+    <title>b_allfarmer ui</title>
+</head>
+<body>
+    <div id="harvest-prompt" aria-hidden="true"><span id="harvest-prompt-key" class="harvest-key"></span> <span id="harvest-prompt-text"></span></div>
+    <section id="growth-status" aria-hidden="true">
+        <div id="growth-card" class="growth-card" data-stage="1" role="group" aria-label="ต้นอ่อน">
+            <div class="growth-card-head">
+                <!-- วงแหวนรอบไอคอนแสดงเปอร์เซ็นต์การเติบโต -->
+                <div class="growth-icon" aria-hidden="true">
+                    <svg class="growth-ring" viewBox="0 0 44 44">
+                        <circle class="growth-ring-track" cx="22" cy="22" r="19" pathLength="100" />
+                        <circle id="growth-ring" class="growth-ring-fill" cx="22" cy="22" r="19" pathLength="100" />
+                    </svg>
+                    <svg class="growth-plant" viewBox="0 0 48 48">
+                        <g class="plant-stage plant-stage-1">
+                            <path class="plant-stem" d="M24 37V23" />
+                            <path class="plant-leaf" d="M24 29c-8 0-11-4-11-9 7 0 11 3 11 9Z" />
+                            <path class="plant-leaf" d="M24 25c0-7 4-11 11-11 0 7-4 11-11 11Z" />
+                        </g>
+                        <g class="plant-stage plant-stage-2">
+                            <path class="plant-trunk" d="M24 38V15m0 9-8-8m8 13 9-10m-9 1 6-8" />
+                        </g>
+                        <g class="plant-stage plant-stage-3">
+                            <path class="plant-trunk" d="M24 38V19m0 8-8-8m8 5 9-9" />
+                            <path class="plant-canopy" d="M16 22c-4 0-6-3-6-7 0-3 2-5 5-5 1-5 8-6 11-2 4-3 10 0 10 5 4 2 4 9-2 10H16Z" />
+                        </g>
+                    </svg>
+                </div>
+                <div class="growth-title">
+                    <span id="growth-crop" class="growth-crop"></span>
+                    <span class="growth-stage-row">
+                        <span class="stage-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span id="growth-stage-name" class="growth-stage-name"></span>
+                    </span>
+                </div>
+                <div class="growth-percent">
+                    <span id="growth-value" class="growth-percent-value">0%</span>
+                    <span class="growth-percent-label">การเติบโต</span>
+                    <span class="owner-tag">ของผู้อื่น</span>
+                </div>
+            </div>
+            <div id="water-meter" class="meter-row water-row">
+                <svg class="meter-icon water-drop" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 1.5C8 1.5 3 7.2 3 10.2a5 5 0 0 0 10 0C13 7.2 8 1.5 8 1.5Z" />
+                </svg>
+                <div class="meter-track"><div id="water-fill" class="meter-fill"></div></div>
+                <span id="water-value" class="meter-value">0%</span>
+            </div>
+            <!-- หลอดปุ๋ย: เกินเกณฑ์จะขึ้นป้ายโบนัสผลผลิต -->
+            <div class="meter-row fertilizer-row">
+                <svg class="meter-icon fertilizer-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4 5h8l1 9H3l1-9Z" />
+                    <path d="M6 5V3.5a2 2 0 0 1 4 0V5" />
+                    <path d="M8 8v3.5M6.5 10h3" />
+                </svg>
+                <div class="meter-track"><div id="fertilizer-fill" class="meter-fill"></div></div>
+                <span class="meter-value">
+                    <span id="fertilizer-bonus" class="bonus-tag">x2</span>
+                    <span id="fertilizer-value">0%</span>
+                </span>
+            </div>
+            <p class="growth-ready">พร้อมเก็บเกี่ยว</p>
+            <!-- ป้ายปุ่มกด (เก็บ/รดน้ำ/ขโมย) เมื่อการ์ดแสดงต้นเดียวกับที่จะกด -->
+            <div class="growth-action">
+                <span id="growth-action-key" class="growth-action-key"></span>
+                <span id="growth-action-text" class="growth-action-text"></span>
+            </div>
+        </div>
+    </section>
+    <section id="admin-zones" aria-hidden="true">
+        <main class="admin-zone-panel">
+            <header class="admin-zone-header">
+                <div>
+                    <p class="admin-zone-eyebrow">B_ALLFARMER / ADMIN</p>
+                    <h1>จัดการโซนปลูก</h1>
+                </div>
+                <div class="admin-zone-header-actions">
+                    <button id="admin-zone-minimize" class="secondary-button" type="button">พับหน้าต่าง</button>
+                    <button id="admin-zone-close" class="icon-button" type="button" aria-label="ปิด">×</button>
+                </div>
+            </header>
+            <p class="admin-zone-help">วงสีทองบนพื้นแสดงขอบเขตของโซน และจะเปลี่ยนตามรัศมีที่เลือก</p>
+            <form id="admin-zone-form">
+                <label class="field-label" for="zone-name">ชื่อโซน</label>
+                <input id="zone-name" name="name" type="text" maxlength="60" placeholder="เช่น แปลงผัก A" required>
+                <label class="field-label">ผักที่อนุญาต</label>
+                <div id="crop-options" class="crop-options"></div>
+                <label class="field-label" for="zone-radius">รัศมีโซน <output id="zone-radius-value" for="zone-radius">25 เมตร</output></label>
+                <input id="zone-radius" name="radius" type="range" min="1" max="500" step="1" value="25" required>
+                <p class="zone-position-note">จุดกึ่งกลางโซนจะใช้ตำแหน่งปัจจุบันของผู้สร้างโซน</p>
+                <button class="primary-button" type="submit">เพิ่มโซนที่ตำแหน่งนี้</button>
+            </form>
+            <p id="admin-zone-error" class="admin-zone-error" role="status" aria-live="polite"></p>
+            <div class="zone-list-heading">
+                <h2>โซนที่สร้างไว้</h2>
+                <span id="zone-count">0</span>
+            </div>
+            <div id="zone-list" class="zone-list"></div>
+        </main>
+    </section>
+    <script src="app.js"></script>
+</body>
+</html>

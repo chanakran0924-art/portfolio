@@ -1,0 +1,713 @@
+@font-face {
+    font-family: 'NotoThai';
+    src: url('fonts/NotoSansThai.ttf') format('truetype');
+}
+
+:root {
+    --ink: #24170e;
+    --ink-soft: rgba(36, 23, 14, 0.62);
+    --blood: #5e0d08;
+    --blood-bright: #8e1610;
+    --paper: #c7b087;
+    --paper-dark: #8f7650;
+    --burn: #1e1208;
+    --leather: #0c0b0a;
+    --leather-hi: #1d1a17;
+    --iron: #2c2925;
+    --rust: #5a3a22;
+    --font-display: 'Srisakdi', 'NotoThai', serif;
+    --font-body: 'Taviraj', 'NotoThai', serif;
+
+    /* เม็ดเกรนกระดาษ / หนัง และคราบด่าง สร้างจาก SVG noise */
+    --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .14  0 0 0 0 .09  0 0 0 0 .04  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    --stains: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='640'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .17  0 0 0 0 .06  0 0 0 -1.8 1.0'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>");
+    --cracks: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='c'><feTurbulence type='turbulence' baseFrequency='.035' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .45  0 0 0 -9 1.1'/></filter><rect width='100%' height='100%' filter='url(%23c)'/></svg>");
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: var(--font-body);
+    color: var(--ink);
+    user-select: none;
+}
+
+#root {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+#root.hidden {
+    display: none;
+}
+
+/* ตาพร่ามัว: ขอบจอทั้ง 4 ด้านมืดสนิท เหลือวงกลางจอให้พอมองเห็น
+   ขนาดวงกลาง = 55% 50% (กว้าง สูง) ความเข้มรวมคุมด้วย opacity จาก Config.Blind.Darkness */
+#blind {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 55% 50% at 50% 50%,
+        rgba(0, 0, 0, 0.25) 0%,
+        rgba(0, 0, 0, 0.55) 40%,
+        rgba(0, 0, 0, 0.92) 80%,
+        #000 100%);
+    opacity: 0;
+    transition: opacity 3s ease;
+    pointer-events: none;
+}
+
+#hud {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 14%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+}
+
+/* ตัวหนังสือแบบ b_menu ไม่มีกล่อง ใช้เงาดำรอบตัวอักษรให้อ่านออกบนพื้นสว่าง */
+.hud-line {
+    display: none;
+    max-width: min(420px, calc(100vw - 32px));
+    color: #fff;
+    text-shadow: 0 0 4px #000, 0 1px 2px #000, 0 0 10px rgba(0, 0, 0, 0.8);
+    font-family: 'NotoThai', 'Leelawadee UI', Tahoma, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+}
+
+.hud-line.show {
+    display: block;
+    animation: hud-in 0.25s ease;
+}
+
+/* แผงหัวใจ (/tamin) ตัวหนังสือแบบเดียวกับ hud ไม่มีกล่อง */
+.hearts-panel {
+    position: fixed;
+    left: 50%;
+    top: 22%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: #fff;
+    font-family: 'NotoThai', 'Leelawadee UI', Tahoma, sans-serif;
+    text-shadow: 0 0 4px #000, 0 1px 2px #000, 0 0 10px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.hearts-panel.show {
+    opacity: 1;
+}
+
+.hearts-title {
+    font-size: 15px;
+    letter-spacing: 0.05em;
+}
+
+.hearts-row {
+    display: flex;
+    gap: 6px;
+    filter: drop-shadow(0 0 3px #000) drop-shadow(0 1px 2px #000);
+}
+
+/* ใช้ตัวสร้างหัวใจเดียวกับคัมภีร์ (.hearts) เพิ่มความเจาะจงให้ชนะสไตล์ของคัมภีร์ที่อยู่ท้ายไฟล์ */
+.hearts-row .hearts {
+    gap: 6px;
+}
+
+.hearts-row .hearts svg {
+    width: 26px;
+    height: 26px;
+}
+
+.hearts-row .hearts .full {
+    fill: #c0141c;
+}
+
+.hearts-row .hearts .lost {
+    fill: rgba(0, 0, 0, 0.35);
+    stroke: rgba(255, 255, 255, 0.7);
+    stroke-width: 1.5;
+}
+
+.hearts-line {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes hud-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ความมืดรอบหนังสือ กะพริบเหมือนแสงเทียน */
+.backdrop {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(25, 18, 10, 0.3) 0%, rgba(0, 0, 0, 0.88) 60%, #000 100%);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    animation: flicker 6s infinite;
+}
+
+#root.open .backdrop {
+    opacity: 1;
+}
+
+@keyframes flicker {
+    0%, 100% { filter: brightness(1); }
+    40% { filter: brightness(0.88); }
+    44% { filter: brightness(1.06); }
+    48% { filter: brightness(0.8); }
+    52% { filter: brightness(0.98); }
+    80% { filter: brightness(0.93); }
+}
+
+/* หมอกลอยผ่านช้าๆ */
+.fog {
+    position: absolute;
+    inset: -20%;
+    background:
+        radial-gradient(ellipse 40% 25% at 20% 70%, rgba(170, 170, 160, 0.10), transparent 70%),
+        radial-gradient(ellipse 35% 20% at 75% 30%, rgba(170, 170, 160, 0.08), transparent 70%),
+        radial-gradient(ellipse 50% 30% at 50% 95%, rgba(170, 170, 160, 0.12), transparent 70%);
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    animation: drift 28s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+#root.open .fog {
+    opacity: 1;
+}
+
+@keyframes drift {
+    from { transform: translateX(-4%) translateY(1%); }
+    to { transform: translateX(4%) translateY(-2%); }
+}
+
+.stage {
+    position: relative;
+    perspective: 2400px;
+    transform: scale(var(--scale, 1));
+    flex: none;
+}
+
+.book {
+    position: relative;
+    width: 1000px;
+    height: 640px;
+    transform-style: preserve-3d;
+    /* ตอนปิด ปกอยู่ครึ่งขวา เลื่อนให้ปกอยู่กลางจอ */
+    transform: translateX(-250px) rotateX(10deg) rotateZ(-1deg) scale(0.88);
+    transition: transform 1.2s cubic-bezier(0.6, 0.05, 0.25, 1);
+}
+
+#root.open .book {
+    transform: translateX(0) rotateX(4deg) rotateZ(-0.6deg) scale(1);
+}
+
+/* ปกหลังหนังดำที่ล้อมหน้ากระดาษ */
+.book::before {
+    content: '';
+    position: absolute;
+    inset: -16px -18px;
+    border-radius: 10px 14px 12px 9px;
+    background:
+        var(--cracks),
+        var(--grain),
+        radial-gradient(ellipse at 50% 40%, var(--leather-hi), var(--leather) 70%);
+    box-shadow: 0 45px 90px rgba(0, 0, 0, 0.9), inset 0 0 50px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transition: opacity 0.4s ease 0.45s;
+}
+
+#root.open .book::before {
+    opacity: 1;
+}
+
+/* สันหนังสือ ด้ายเย็บเก่า */
+.book::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: calc(50% - 1px);
+    width: 2px;
+    background: repeating-linear-gradient(to bottom, rgba(60, 40, 20, 0.7) 0 10px, transparent 10px 22px);
+    opacity: 0;
+    transition: opacity 0.4s ease 0.6s;
+    z-index: 2;
+}
+
+#root.open .book::after {
+    opacity: 1;
+}
+
+.page {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 40px 44px 46px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+        var(--grain),
+        var(--stains),
+        repeating-linear-gradient(to bottom, transparent 0 33px, rgba(60, 40, 20, 0.07) 33px 34px),
+        radial-gradient(ellipse at 50% 45%, var(--paper) 40%, var(--paper-dark) 100%);
+}
+
+/* ขอบกระดาษไหม้และเปื่อย */
+.page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 120% 110% at 50% 50%, transparent 58%, rgba(30, 18, 8, 0.55) 82%, var(--burn) 100%);
+    mix-blend-mode: multiply;
+    z-index: 1;
+}
+
+.page > * {
+    position: relative;
+    z-index: 2;
+}
+
+.page.left {
+    left: 0;
+    border-radius: 4px 0 0 7px;
+    box-shadow: inset -45px 0 55px -30px rgba(20, 10, 2, 0.8);
+    /* ขอบนอกไม่เรียบ เหมือนกระดาษขาดเปื่อย */
+    clip-path: polygon(0.6% 0.8%, 30% 0, 62% 0.6%, 100% 0, 100% 100%, 70% 99.5%, 38% 100%, 1% 99.3%, 0 70%, 0.8% 42%, 0 18%);
+    opacity: 0;
+    transition: opacity 0.6s ease 0.6s;
+}
+
+#root.open .page.left {
+    opacity: 1;
+}
+
+.page.right {
+    left: 50%;
+    border-radius: 0 6px 4px 0;
+    box-shadow: inset 45px 0 55px -30px rgba(20, 10, 2, 0.8);
+    clip-path: polygon(0 0, 35% 0.7%, 72% 0, 99.3% 0.9%, 100% 24%, 99.2% 55%, 100% 82%, 99.4% 99.2%, 64% 100%, 28% 99.4%, 0 100%);
+}
+
+/* คราบเลือดกระเซ็นมุมหน้า */
+.splatter {
+    position: absolute !important;
+    width: 150px;
+    height: 150px;
+    fill: var(--blood);
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.splatter.top-right {
+    top: -20px;
+    right: -26px;
+    transform: rotate(18deg);
+}
+
+.splatter.bottom-left {
+    bottom: -38px;
+    left: -30px;
+    width: 120px;
+    height: 120px;
+    transform: rotate(-130deg);
+    opacity: 0.4;
+}
+
+h1,
+h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--blood);
+    text-align: center;
+    /* หมึกซึมเลือนตามกระดาษ */
+    text-shadow: 0 0 2px rgba(94, 13, 8, 0.55), 1px 1px 0 rgba(40, 10, 5, 0.25);
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: 44px;
+    line-height: 1.2;
+}
+
+h2 {
+    font-size: 34px;
+    line-height: 1.3;
+}
+
+.drips {
+    width: 100%;
+    height: 30px;
+    margin-top: 4px;
+    fill: var(--blood);
+    opacity: 0.8;
+}
+
+.sub {
+    margin: 6px 0 10px;
+    text-align: center;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--ink-soft);
+}
+
+.rule {
+    height: 1px;
+    margin: 4px 0 8px;
+    background: linear-gradient(to right, transparent, var(--blood), transparent);
+    opacity: 0.7;
+}
+
+.list {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0 6px 0 0;
+    list-style: none;
+    overflow-y: auto;
+}
+
+.list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.list::-webkit-scrollbar-thumb {
+    background: rgba(36, 23, 14, 0.35);
+    border-radius: 3px;
+}
+
+.row {
+    display: grid;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 2px;
+    border-bottom: 1px dashed rgba(36, 23, 14, 0.3);
+    transition: opacity 0.6s ease;
+}
+
+.member {
+    grid-template-columns: 12px minmax(0, 1fr) auto auto;
+}
+
+.candidate {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink-soft);
+    box-sizing: border-box;
+}
+
+.member.online .mark {
+    border: none;
+    background: var(--blood-bright);
+    box-shadow: 0 0 7px var(--blood-bright);
+    animation: heartbeat 1.6s infinite;
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    12% { transform: scale(1.35); }
+    24% { transform: scale(1); }
+    36% { transform: scale(1.25); }
+}
+
+.name {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 0 1px rgba(36, 23, 14, 0.4);
+}
+
+.meta {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.member.online .meta {
+    color: var(--blood);
+}
+
+.hearts {
+    display: flex;
+    gap: 2px;
+}
+
+.hearts svg {
+    width: 12px;
+    height: 12px;
+}
+
+.hearts .full {
+    fill: var(--blood);
+}
+
+.hearts .lost {
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 2;
+}
+
+.page button {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 4px 12px;
+    border: 1px solid var(--blood);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--blood);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.page button:hover {
+    background: rgba(94, 13, 8, 0.12);
+}
+
+.page button:focus-visible {
+    outline: 2px solid var(--blood-bright);
+    outline-offset: 2px;
+}
+
+.page button.confirm {
+    background: var(--blood);
+    color: var(--paper);
+    animation: shake 0.35s;
+}
+
+.page button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+}
+
+/* ขีดฆ่าชื่อด้วยหมึกแดงตอนปลดยศ */
+.row.removing .name {
+    text-decoration: line-through;
+    text-decoration-color: var(--blood-bright);
+    text-decoration-thickness: 2px;
+}
+
+.row.removing {
+    opacity: 0.35;
+}
+
+.empty {
+    margin-top: 40px;
+    text-align: center;
+    font-style: italic;
+    color: var(--ink-soft);
+}
+
+.pageno {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-soft);
+}
+
+/* ปกหน้าหนังดำ หมุนเปิดไปทางซ้ายตามสันหนังสือ */
+.cover {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: calc(50% + 14px);
+    height: calc(100% + 24px);
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    /* ตอนปิด: ปกกลับมาให้เห็นทันทีแล้วค่อยพับกลับ */
+    transition: transform 1.2s cubic-bezier(0.55, 0.05, 0.3, 1), opacity 0.15s ease;
+    z-index: 5;
+}
+
+/* ตอนเปิด: พับปกไปทางซ้ายจนสุดแล้วค่อยจางหาย ไม่ให้บังหน้าซ้าย */
+#root.open .cover {
+    transform: rotateY(-178deg);
+    opacity: 0;
+    /* ปกที่พับไปแล้วยังทับหน้าซ้ายอยู่ (แค่โปร่งใส) ต้องไม่ให้รับคลิก ไม่งั้นกดปุ่มหน้าซ้ายไม่ได้ */
+    pointer-events: none;
+    transition: transform 1.4s cubic-bezier(0.55, 0.05, 0.3, 1) 0.15s, opacity 0.4s ease 1.2s;
+}
+
+.cover-front {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    border-radius: 0 14px 10px 0;
+    backface-visibility: hidden;
+    overflow: hidden;
+    background:
+        var(--cracks),
+        var(--grain),
+        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.05) 0, transparent 32%),
+        radial-gradient(ellipse at 45% 42%, var(--leather-hi), var(--leather) 65%, #000 100%);
+    box-shadow:
+        inset 0 0 80px #000,
+        inset 0 0 0 12px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 14px rgba(255, 255, 255, 0.03),
+        0 35px 70px rgba(0, 0, 0, 0.9);
+}
+
+/* ขอบปกถลอก */
+.cover-front::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 3px rgba(80, 70, 60, 0.25), inset 0 0 18px 4px rgba(60, 50, 40, 0.25);
+    pointer-events: none;
+}
+
+.scratches {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: rgba(200, 185, 160, 0.09);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    pointer-events: none;
+}
+
+.scratches .deep {
+    stroke: rgba(0, 0, 0, 0.7);
+    stroke-width: 1.4;
+}
+
+/* สายรัดเหล็กขึ้นสนิมที่ขอบปก */
+.clasp {
+    position: absolute;
+    right: -2px;
+    top: calc(50% - 48px);
+    width: 64px;
+    height: 96px;
+    border-radius: 6px 0 0 6px;
+    background:
+        var(--grain),
+        radial-gradient(circle at 30% 30%, rgba(90, 58, 34, 0.7), transparent 45%),
+        radial-gradient(circle at 70% 80%, rgba(90, 58, 34, 0.6), transparent 40%),
+        linear-gradient(to right, #3a3630, var(--iron) 40%, #141210);
+    box-shadow: inset 0 0 10px #000, -3px 0 8px rgba(0, 0, 0, 0.7);
+}
+
+.clasp::before,
+.clasp::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #6a6258, #1a1714 70%);
+    box-shadow: 0 1px 2px #000;
+}
+
+.clasp::before {
+    top: 14px;
+}
+
+.clasp::after {
+    bottom: 14px;
+}
+
+.sigil {
+    width: 190px;
+    height: 190px;
+    fill: none;
+    /* สลักลงในหนัง ไม่ใช่ทอง */
+    stroke: rgba(150, 135, 110, 0.32);
+    stroke-width: 3;
+    filter: drop-shadow(0 -1px 0 #000) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.05));
+}
+
+.sigil .thin {
+    stroke-width: 1.5;
+}
+
+.sigil .fill {
+    fill: rgba(110, 18, 12, 0.75);
+    stroke: none;
+}
+
+.cover-title {
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 700;
+    /* ตัวอักษรกดลึกลงในหนัง */
+    color: #1b1815;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.08), 0 -1px 1px #000;
+}
+
+.cover-sub {
+    font-size: 14px;
+    font-style: italic;
+    color: rgba(150, 135, 110, 0.38);
+}
+
+.hint {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 13px;
+    color: rgba(200, 185, 160, 0.5);
+    opacity: 0;
+    transition: opacity 0.5s ease 1.3s;
+}
+
+#root.open .hint {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book, .cover, .page.left, .backdrop, .fog, .hint, .book::before, .book::after {
+        transition-duration: 0.01s !important;
+        transition-delay: 0s !important;
+    }
+    .backdrop, .fog, .member.online .mark {
+        animation: none;
+    }
+}

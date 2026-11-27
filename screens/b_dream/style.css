@@ -1,0 +1,703 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: 'Taviraj', serif;
+    user-select: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.veil {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(30, 10, 40, 0.45), rgba(5, 2, 10, 0.85));
+}
+
+button {
+    font-family: 'Taviraj', serif;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.ghost {
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    color: rgba(230, 210, 255, 0.55);
+}
+
+.ghost:hover {
+    color: #efe2ff;
+}
+
+/* ============ หมอดู ============ */
+
+.tent {
+    position: relative;
+    width: min(560px, 92vw);
+    /* ไม่ใส่ overflow ไม่งั้นลูกแก้วที่ยื่นพ้นขอบบนจะโดนตัด */
+    padding: 70px 40px 26px;
+    color: #eadcff;
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(160, 90, 220, 0.35), transparent 55%),
+        linear-gradient(180deg, #2a1438, #170b22 70%);
+    border: 1px solid rgba(200, 160, 255, 0.25);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), inset 0 0 40px rgba(120, 60, 180, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: appear 0.4s ease-out;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+}
+
+.orb {
+    position: absolute;
+    top: -46px;
+    left: 50%;
+    width: 96px;
+    height: 96px;
+    margin-left: -48px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle at 35% 30%, #f4e9ff, #a77ee0 35%, #3d1d66 75%);
+    box-shadow: 0 0 40px rgba(190, 140, 255, 0.7), 0 0 90px rgba(140, 80, 220, 0.4);
+}
+
+.swirl {
+    position: absolute;
+    inset: -30%;
+    background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.45), transparent 40%, rgba(255, 220, 255, 0.3), transparent 75%);
+    animation: spin 6s linear infinite;
+    mix-blend-mode: screen;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+h1 {
+    font-family: 'Srisakdi', serif;
+    font-size: 30px;
+    text-align: center;
+    color: #f5eaff;
+    text-shadow: 0 0 14px rgba(200, 150, 255, 0.6);
+}
+
+.lead {
+    text-align: center;
+    font-style: italic;
+    color: rgba(230, 210, 255, 0.65);
+    font-size: 15px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    color: rgba(230, 210, 255, 0.7);
+}
+
+.field small {
+    align-self: flex-end;
+    font-size: 12px;
+}
+
+.field small.over {
+    color: #ff8f8f;
+}
+
+input,
+textarea {
+    font-family: 'Charmonman', cursive;
+    font-size: 20px;
+    color: #f5eaff;
+    background: rgba(10, 4, 16, 0.5);
+    border: 1px solid rgba(200, 160, 255, 0.25);
+    border-radius: 8px;
+    padding: 8px 12px;
+    outline: none;
+    user-select: text;
+}
+
+input:focus,
+textarea:focus {
+    border-color: rgba(210, 170, 255, 0.6);
+    box-shadow: 0 0 12px rgba(180, 120, 255, 0.25);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: rgba(230, 210, 255, 0.3);
+}
+
+textarea {
+    min-height: 130px;
+    resize: none;
+}
+
+.tiers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.tier {
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: #eadcff;
+    background: rgba(10, 4, 16, 0.45);
+    border: 1px solid rgba(200, 160, 255, 0.2);
+}
+
+.tier.active {
+    border-color: rgba(230, 190, 255, 0.85);
+    background: rgba(120, 60, 180, 0.3);
+    box-shadow: 0 0 18px rgba(180, 120, 255, 0.3);
+}
+
+.tier b {
+    display: flex;
+    justify-content: space-between;
+    font-size: 17px;
+}
+
+.tier b em {
+    font-style: normal;
+    color: #ffd98a;
+}
+
+.tier p {
+    margin-top: 4px;
+    font-size: 13px;
+    color: rgba(230, 210, 255, 0.6);
+}
+
+.sign {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: rgba(230, 210, 255, 0.75);
+    cursor: pointer;
+}
+
+.sign input {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    accent-color: #b98cff;
+}
+
+.foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.money {
+    flex: 1;
+    font-size: 14px;
+    color: rgba(255, 217, 138, 0.8);
+}
+
+.cast {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 22px;
+    font-weight: 600;
+    color: #1d0b2b;
+    background: linear-gradient(135deg, #f3dcff, #b98cff);
+    box-shadow: 0 0 18px rgba(185, 140, 255, 0.5);
+}
+
+.cast:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
+}
+
+/* ============ แท็บในหน้าหมอดู ============ */
+
+.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 22px;
+    background: rgba(10, 4, 16, 0.5);
+    border: 1px solid rgba(200, 160, 255, 0.18);
+    align-self: center;
+}
+
+.tabs button {
+    padding: 6px 18px;
+    border: none;
+    border-radius: 18px;
+    background: transparent;
+    color: rgba(230, 210, 255, 0.6);
+}
+
+.tabs button.active {
+    color: #1d0b2b;
+    font-weight: 600;
+    background: linear-gradient(135deg, #f3dcff, #b98cff);
+}
+
+.pane {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.tarot-preview {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px 0;
+}
+
+.mini-card {
+    width: 70px;
+    height: 112px;
+    border-radius: 7px;
+    border: 2px solid #c9a35c;
+    background:
+        repeating-linear-gradient(45deg, rgba(255, 215, 150, 0.08) 0 2px, transparent 2px 9px),
+        repeating-linear-gradient(-45deg, rgba(255, 215, 150, 0.08) 0 2px, transparent 2px 9px),
+        radial-gradient(circle, #3d1f5c, #1c0b2d 75%);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+.mini-card:nth-child(1) {
+    transform: rotate(-8deg) translateY(6px);
+}
+
+.mini-card:nth-child(3) {
+    transform: rotate(8deg) translateY(6px);
+}
+
+.tarot-status {
+    text-align: center;
+    font-size: 14px;
+    color: rgba(255, 217, 138, 0.85);
+}
+
+/* ============ ไพ่ทาโรต์ ============ */
+
+/* สีของรูปบนไพ่ (ต้องเลือกที่ตัว symbol เพราะ <use> คัดลอกรูปมาจากตรงนั้น) */
+symbol .fill {
+    fill: #b8413a;
+    stroke: none;
+}
+
+symbol .gold {
+    fill: #c9a35c;
+    stroke: none;
+}
+
+symbol .fill-stroke {
+    stroke: #b8413a;
+    stroke-width: 3.5;
+}
+
+.tarot-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    color: #eadcff;
+    animation: appear 0.4s ease-out;
+}
+
+.tarot-stage h1 {
+    font-size: 40px;
+}
+
+.tarot-stage .lead {
+    margin-top: -14px;
+}
+
+.tarot-table {
+    display: flex;
+    gap: 34px;
+    padding: 34px 44px 26px;
+    border-radius: 22px;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(130, 40, 60, 0.45), transparent 70%),
+        linear-gradient(180deg, #3a0f1c, #24070f);
+    border: 1px solid rgba(255, 200, 140, 0.18);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), inset 0 0 60px rgba(0, 0, 0, 0.5);
+}
+
+.slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 200px;
+}
+
+.slot-label {
+    font-family: 'Srisakdi', serif;
+    font-size: 22px;
+    color: #f0d9a8;
+    text-shadow: 0 0 10px rgba(255, 200, 120, 0.35);
+}
+
+.card {
+    width: 170px;
+    height: 280px;
+    perspective: 1000px;
+    cursor: pointer;
+}
+
+.card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(.3, .1, .2, 1);
+}
+
+.card:hover .card-inner {
+    transform: translateY(-8px);
+}
+
+.card.flipped .card-inner {
+    transform: rotateY(180deg);
+}
+
+.card.flipped {
+    cursor: default;
+}
+
+.face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+}
+
+.back {
+    background:
+        repeating-linear-gradient(45deg, rgba(255, 215, 150, 0.07) 0 2px, transparent 2px 12px),
+        repeating-linear-gradient(-45deg, rgba(255, 215, 150, 0.07) 0 2px, transparent 2px 12px),
+        radial-gradient(circle at 50% 50%, #3d1f5c, #1c0b2d 75%);
+    border: 2px solid #c9a35c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.back::before,
+.front::before {
+    content: '';
+    position: absolute;
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+.back::before {
+    inset: 8px;
+    border: 1px solid rgba(201, 163, 92, 0.6);
+}
+
+.back svg {
+    width: 90px;
+    height: 90px;
+    stroke: #d8b56a;
+    fill: none;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 6px rgba(255, 200, 100, 0.4));
+}
+
+.front {
+    transform: rotateY(180deg);
+    background:
+        radial-gradient(circle at 50% 35%, rgba(255, 245, 215, 0.6), transparent 60%),
+        linear-gradient(175deg, #efe0bd, #d7bf8c);
+    border: 2px solid #b28a45;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 10px 12px;
+    color: #3b2412;
+}
+
+.front::before {
+    inset: 6px;
+    border: 1px solid rgba(120, 80, 30, 0.45);
+}
+
+.numeral {
+    font-family: 'Taviraj', serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #8a5a25;
+}
+
+.front svg {
+    width: 110px;
+    height: 130px;
+    margin: 6px 0;
+    stroke: #4a2c12;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.card-name {
+    font-family: 'Srisakdi', serif;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.card-en {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-align: center;
+    color: #8a5a25;
+    text-transform: uppercase;
+}
+
+.card.flipped .front {
+    animation: card-glow 1.4s ease-out 0.6s;
+}
+
+@keyframes card-glow {
+    40% {
+        box-shadow: 0 0 40px rgba(255, 220, 140, 0.9);
+    }
+}
+
+.prophecy {
+    min-height: 92px;
+    width: 210px;
+    text-align: center;
+    font-family: 'Srisakdi', serif;
+    font-size: 17px;
+    line-height: 1.55;
+    color: #f2e8ff;
+    text-shadow: 0 0 10px rgba(190, 150, 255, 0.55);
+    opacity: 0;
+    filter: blur(6px);
+    transition: opacity 1.2s ease 0.8s, filter 1.2s ease 0.8s;
+}
+
+.slot.revealed .prophecy {
+    opacity: 1;
+    filter: blur(0);
+}
+
+.tarot-foot {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    color: rgba(230, 210, 255, 0.55);
+    font-size: 14px;
+}
+
+/* ============ ความฝัน ============ */
+
+#dream {
+    background: #000;
+    animation: fadein 2s ease-out;
+}
+
+#dream.ending {
+    animation: fadeout 2s ease-in forwards;
+}
+
+@keyframes fadein {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes fadeout {
+    to {
+        opacity: 0;
+    }
+}
+
+.mist {
+    position: absolute;
+    inset: -20%;
+    background:
+        radial-gradient(ellipse 40% 30% at 30% 40%, rgba(150, 110, 200, 0.28), transparent 70%),
+        radial-gradient(ellipse 35% 25% at 70% 60%, rgba(110, 140, 210, 0.22), transparent 70%);
+    filter: blur(30px);
+    animation: drift 18s ease-in-out infinite alternate;
+}
+
+.mist.m2 {
+    animation-duration: 24s;
+    animation-direction: alternate-reverse;
+    opacity: 0.8;
+}
+
+.mist.m3 {
+    animation-duration: 31s;
+    opacity: 0.6;
+    transform: scale(1.3);
+}
+
+@keyframes drift {
+    from {
+        transform: translate(-6%, -3%) scale(1.1);
+    }
+    to {
+        transform: translate(6%, 4%) scale(1.25);
+    }
+}
+
+.dream-text {
+    position: relative;
+    width: min(760px, 86vw);
+    text-align: center;
+}
+
+.voice {
+    font-family: 'Taviraj', serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: rgba(210, 190, 255, 0.55);
+    margin-bottom: 26px;
+    opacity: 0;
+    animation: fadein 3s ease-out 0.8s forwards;
+}
+
+#dreamLines {
+    font-family: 'Srisakdi', serif;
+    font-size: 34px;
+    line-height: 1.7;
+    color: #f2e8ff;
+    text-shadow: 0 0 18px rgba(190, 150, 255, 0.75);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+#dreamLines span {
+    opacity: 0;
+    filter: blur(8px);
+    animation: emerge 1.4s ease-out forwards;
+}
+
+/* ท่อนที่เลือนหาย: ขึ้นมาแล้วจางเป็นควัน */
+#dreamLines span.faded {
+    animation: emerge-fade 2.2s ease-out forwards;
+}
+
+@keyframes emerge {
+    to {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+@keyframes emerge-fade {
+    50% {
+        opacity: 0.5;
+        filter: blur(3px);
+    }
+    to {
+        opacity: 0.25;
+        filter: blur(6px);
+    }
+}
+
+/* ============ บันทึกความฝัน ============ */
+
+.note-paper {
+    position: relative;
+    width: min(500px, 90vw);
+    padding: 40px 44px 24px;
+    color: #2b1d33;
+    background:
+        radial-gradient(circle at 85% 10%, rgba(120, 80, 160, 0.18), transparent 35%),
+        linear-gradient(175deg, #efe6d8, #ddd0bd);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 0 50px rgba(80, 50, 90, 0.25);
+    transform: rotate(1deg);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: appear 0.35s ease-out;
+}
+
+.note-date {
+    font-size: 13px;
+    color: rgba(43, 29, 51, 0.55);
+}
+
+.note-paper h2 {
+    font-family: 'Srisakdi', serif;
+    font-size: 26px;
+}
+
+#noteText {
+    font-family: 'Charmonman', cursive;
+    font-size: 22px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 50vh;
+    overflow-y: auto;
+    user-select: text;
+}
+
+.note-from {
+    align-self: flex-end;
+    font-size: 15px;
+    color: rgba(43, 29, 51, 0.65);
+}
+
+.note-from b {
+    font-family: 'Charmonman', cursive;
+    font-size: 20px;
+    color: #2b1d33;
+}
+
+.note-paper .ghost {
+    align-self: flex-end;
+    color: rgba(43, 29, 51, 0.55);
+}
+
+.note-paper .ghost:hover {
+    color: #2b1d33;
+}

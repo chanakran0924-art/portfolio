@@ -1,0 +1,602 @@
+/* ตำราเชฟ: หนังสือ 2 หน้า กระดาษเก่า ปกหนัง ที่คั่นหนังสือ = หมวด
+   เปิด: หนังสือเลื่อนจากกลางจอ + ปกพลิกไปทางซ้าย (ด้านหลังปก = หน้าซ้าย) */
+:root {
+    /* กระดาษเก่า: เหลืองซีด หมึกจาง */
+    --paper: #d3b47a;
+    --paper-2: #bd985a;
+    --paper-edge: #a3824c;
+    --ink: #432b14;
+    --ink-2: #6a4a26;
+    --ink-3: #87683f;
+    --leather: #35200f;
+    --gold: #a07c3e;
+    --book-w: 860px;
+    --book-h: 540px;
+
+    /* เส้นใยกระดาษ / จุดด่าง (noise สีน้ำตาล) */
+    --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .18 0 0 0 0 .06 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    /* คราบด่างใหญ่ๆ (ความชื้น / กาแฟ) */
+    --paper-blotch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .22 0 0 0 0 .07 0 0 -2.6 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+    /* จุดราขึ้น (foxing) จุดน้ำตาลเล็กๆ กระจาย */
+    --paper-fox: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.13' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .22 0 0 0 0 .06 9 0 0 0 -6.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    /* ขอบไหม้ไม่เรียบ (ใช้กับ mask ให้เหลือแค่ขอบ) */
+    --paper-burn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='u'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .03 0 0 0 3 -.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23u)'/%3E%3C/svg%3E");
+    /* หนังถลอก */
+    --leather-wear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .42 0 0 0 0 .28 0 0 0 -1.3 .5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+}
+
+.book-layer {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.75));
+    animation: fade 220ms ease;
+}
+.book-layer.closing { animation: fadeOut 300ms ease 450ms forwards; }
+@keyframes fadeOut { to { opacity: 0; } }
+
+.book {
+    position: relative;
+    width: var(--book-w);
+    height: var(--book-h);
+    perspective: 2400px;
+    color: var(--ink);
+    /* ปิดอยู่: ปกอยู่ครึ่งขวา -> เลื่อนซ้าย 1/4 ให้ปกอยู่กลางจอ */
+    transform: translateX(-25%) scale(0.92);
+    opacity: 0;
+    transition: transform 900ms cubic-bezier(.45, .05, .25, 1), opacity 300ms ease;
+}
+.book.shown { opacity: 1; transform: translateX(-25%) scale(1); }
+.book.open { opacity: 1; transform: translateX(0) scale(1); }
+
+/* ---------------------------------------------------------------- หน้ากระดาษ */
+/* กระดาษเก่า: ใยกระดาษ + คราบด่าง + ขอบไหม้คล้ำ (inset shadow) */
+.page {
+    background:
+        var(--paper-grain),
+        var(--paper-blotch),
+        radial-gradient(ellipse at 50% 42%, rgba(255, 244, 214, 0.35), transparent 65%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+}
+/* ขอบไหม้เป็นปื้นไม่เรียบ (noise ที่ถูก mask ให้เหลือแค่ขอบ) */
+.page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--paper-burn);
+    -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, transparent 55%, #000 100%);
+    mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, transparent 55%, #000 100%);
+}
+.page::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow:
+        inset 0 0 6px rgba(50, 26, 6, 0.9),
+        inset 0 0 26px rgba(80, 46, 12, 0.7),
+        inset 0 0 110px rgba(110, 68, 24, 0.5);
+}
+
+/* หมึกจาง ซึมเล็กน้อย */
+.book .page { text-shadow: 0 0 1px rgba(67, 43, 20, 0.35); }
+.page-inner { position: relative; height: 100%; padding: 40px 44px 44px; }
+
+.page-right {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    border-radius: 0 10px 10px 0;
+    /* สันหนังสือ + ความหนาของกระดาษ */
+    background-image:
+        linear-gradient(90deg, rgba(50, 28, 8, 0.55) 0%, rgba(50, 28, 8, 0.16) 6%, transparent 15%),
+        /* รอยแก้วกาแฟ */
+        radial-gradient(circle at 80% 80%, transparent 34px, rgba(105, 60, 22, 0.1) 36px, rgba(105, 60, 22, 0.3) 38px, rgba(105, 60, 22, 0.1) 42px, transparent 47px),
+        var(--paper-fox),
+        var(--paper-grain),
+        var(--paper-blotch),
+        radial-gradient(ellipse at 50% 42%, rgba(255, 238, 200, 0.28), transparent 65%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    background-position: 0 0, 0 0, 0 0, 0 0, 37% 61%, 0 0, 0 0;
+    box-shadow:
+        2px 2px 0 var(--paper-edge),
+        4px 3px 0 #a88a58,
+        6px 5px 0 var(--leather),
+        0 30px 70px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------------------------------------------------------------- พลิกหน้า (เปลี่ยนหมวด)
+   หน้า = แผ่นกระดาษชั่วคราว ด้านหน้า = หน้าขวา ด้านหลัง = หน้าซ้าย หมุนรอบสันหนังสือ */
+.turner {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+}
+.turner.turn-forward { animation: turnForward 760ms cubic-bezier(.45, .05, .3, 1) forwards; }
+.turner.turn-back { animation: turnBack 760ms cubic-bezier(.45, .05, .3, 1) forwards; }
+@keyframes turnForward { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+@keyframes turnBack { from { transform: rotateY(-180deg); } to { transform: rotateY(0deg); } }
+
+.turn-front {
+    border-radius: 0 10px 10px 0;
+    background-image:
+        linear-gradient(90deg, rgba(50, 28, 8, 0.55) 0%, rgba(50, 28, 8, 0.16) 6%, transparent 15%),
+        var(--paper-fox),
+        var(--paper-grain),
+        var(--paper-blotch),
+        radial-gradient(ellipse at 50% 42%, rgba(255, 238, 200, 0.28), transparent 65%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    background-position: 0 0, 60px 30px, 0 0, 55% 40%, 0 0, 0 0;
+}
+.turn-back {
+    transform: rotateY(180deg);
+    border-radius: 10px 0 0 10px;
+    background-image:
+        linear-gradient(270deg, rgba(50, 28, 8, 0.55) 0%, rgba(50, 28, 8, 0.16) 6%, transparent 15%),
+        var(--paper-fox),
+        var(--paper-grain),
+        var(--paper-blotch),
+        radial-gradient(ellipse at 50% 42%, rgba(255, 238, 200, 0.28), transparent 65%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    background-position: 0 0, 200px 120px, 0 0, 20% 70%, 0 0, 0 0;
+}
+
+/* เงาบนแผ่นที่กำลังพลิก: มืดสุดตอนกระดาษตั้งฉาก */
+.turn-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: turnShade 760ms ease forwards;
+}
+.turn-front .turn-shade { background: linear-gradient(90deg, rgba(30, 15, 3, 0.55), rgba(30, 15, 3, 0.15) 60%, rgba(255, 240, 210, 0.08)); }
+.turn-back .turn-shade { background: linear-gradient(270deg, rgba(30, 15, 3, 0.55), rgba(30, 15, 3, 0.15) 60%, rgba(255, 240, 210, 0.08)); }
+@keyframes turnShade { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+
+.page-no {
+    position: absolute;
+    bottom: 16px;
+    left: 0;
+    right: 0;
+    font-size: 11px;
+    text-align: center;
+    color: var(--ink-3);
+}
+
+/* ---------------------------------------------------------------- ปก (พลิกได้) */
+.leaf {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    z-index: 2;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 1000ms cubic-bezier(.5, .05, .2, 1);
+}
+.book.open .leaf { transform: rotateY(-180deg); }
+
+.face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px 12px 12px 4px;
+    /* หนังเก่า: รอยถลอก + มุมสึก + ขอบดำคล้ำ */
+    background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.12) 5%, transparent 9%),
+        var(--leather-wear),
+        radial-gradient(circle at 100% 0%, rgba(150, 105, 70, 0.35), transparent 14%),
+        radial-gradient(circle at 100% 100%, rgba(150, 105, 70, 0.3), transparent 12%),
+        radial-gradient(ellipse at 40% 30%, rgba(255, 255, 255, 0.06), transparent 60%),
+        var(--paper-grain),
+        var(--leather);
+    box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+        inset 0 0 50px rgba(0, 0, 0, 0.6),
+        0 30px 70px rgba(0, 0, 0, 0.6);
+}
+.cover-frame {
+    position: absolute;
+    inset: 22px 22px 22px 34px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--gold);
+    border: 2px solid rgba(176, 138, 74, 0.5);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 5px rgba(61, 34, 21, 0.6), inset 0 0 0 6px rgba(176, 138, 74, 0.28);
+    /* ทองลอก/ซีด */
+    opacity: 0.82;
+    -webkit-mask-image: var(--leather-wear), linear-gradient(#000, #000);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+.cover-emblem { width: 76px; height: 76px; opacity: 0.9; }
+.cover-title {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+.cover-sub { font-size: 11px; letter-spacing: 0.5em; opacity: 0.7; }
+
+/* ด้านหลังปก = หน้าซ้าย */
+.page-left {
+    transform: rotateY(180deg);
+    border-radius: 10px 0 0 10px;
+    background-image:
+        linear-gradient(270deg, rgba(50, 28, 8, 0.55) 0%, rgba(50, 28, 8, 0.16) 6%, transparent 15%),
+        var(--paper-fox),
+        var(--paper-grain),
+        var(--paper-blotch),
+        radial-gradient(ellipse at 50% 42%, rgba(255, 238, 200, 0.28), transparent 65%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    background-position: 0 0, 140px 90px, 0 0, 71% 18%, 0 0, 0 0;
+    box-shadow:
+        -2px 2px 0 var(--paper-edge),
+        -4px 3px 0 #a88a58,
+        -6px 5px 0 var(--leather);
+}
+
+/* ---------------------------------------------------------------- หน้าซ้าย: สารบัญ */
+.left-eyebrow { margin: 0; font-size: 11px; letter-spacing: 0.3em; color: var(--ink-3); }
+.book-title { margin: 6px 0 0; font-size: 32px; font-weight: 800; letter-spacing: 0.02em; }
+.ornament {
+    width: 120px;
+    height: 10px;
+    margin: 14px 0 24px;
+    background:
+        radial-gradient(circle, var(--ink-2) 0 2.5px, transparent 3px) center / 10px 10px no-repeat,
+        linear-gradient(var(--ink-3), var(--ink-3)) left center / 52px 1px no-repeat,
+        linear-gradient(var(--ink-3), var(--ink-3)) right center / 52px 1px no-repeat;
+}
+
+.progress-block { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-bottom: 26px; }
+.progress-label { font-size: 12px; color: var(--ink-2); }
+.progress-value { font-size: 13px; font-weight: 700; }
+.progress-track { grid-column: 1 / -1; height: 4px; background: rgba(58, 42, 26, 0.12); border-radius: 999px; overflow: hidden; }
+.progress-track span { display: block; height: 100%; width: 0; background: var(--ink-2); transition: width 800ms ease 900ms; }
+
+.cat-list { margin: 0; padding: 0; list-style: none; }
+.cat-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 9px 4px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 120ms ease;
+}
+.cat-list li:hover { background: rgba(58, 42, 26, 0.06); }
+.cat-list li .num { width: 18px; font-size: 12px; color: var(--ink-3); }
+.cat-list li .dots { flex: 1; border-bottom: 1px dotted var(--ink-3); transform: translateY(-4px); }
+.cat-list li .cnt { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cat-list li.active { font-weight: 700; }
+.cat-list li.active .num { color: var(--ink); }
+
+.left-note {
+    position: absolute;
+    left: 44px;
+    right: 44px;
+    bottom: 48px;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--ink-3);
+}
+.ink-q {
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-2);
+    border: 1px dashed var(--ink-3);
+    border-radius: 50%;
+}
+
+/* ---------------------------------------------------------------- ที่คั่นหนังสือ (หมวด) ขอบขวา */
+.tabs {
+    position: absolute;
+    top: 46px;
+    right: -152px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: -1;
+}
+.tab {
+    width: 170px;
+    height: 40px;
+    padding: 0 12px 0 44px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    color: rgba(255, 255, 255, 0.85);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 0 8px 8px 0;
+    box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+    transform: translateX(-14px);
+    transition: transform 160ms ease, filter 160ms ease;
+    filter: brightness(0.75) saturate(0.85);
+}
+.tab:hover { transform: translateX(-6px); filter: brightness(0.85) saturate(0.7); }
+/* ผ้าคั่นเก่า: สีซีดลงเล็กน้อย */
+.tab.active { transform: translateX(0); filter: saturate(0.75) sepia(0.15); color: #f6ead0; }
+.tab:nth-child(1) { background: #8b2b1f; }
+.tab:nth-child(2) { background: #3f6b3a; }
+.tab:nth-child(3) { background: #2f5476; }
+.tab:nth-child(4) { background: #9a6a1f; }
+.tab:nth-child(5) { background: #5a4632; }
+.tab:nth-child(n+6) { background: #4a4a4a; }
+
+/* ---------------------------------------------------------------- หน้าขวา: สูตรในหมวด */
+.cat-title { margin: 0; font-size: 24px; font-weight: 800; }
+.cat-count { margin: 4px 0 22px; font-size: 12px; color: var(--ink-3); }
+
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px 14px;
+}
+.recipe {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: default;
+    animation: inkIn 380ms ease both;
+}
+@keyframes inkIn { from { opacity: 0; transform: translateY(6px); } }
+
+.recipe-frame {
+    width: 86px;
+    height: 86px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 238, 200, 0.22);
+    border: 1.5px solid var(--ink-2);
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 4px rgba(214, 190, 140, 0.55), inset 0 0 0 5px rgba(105, 74, 40, 0.35), inset 0 0 14px rgba(105, 74, 40, 0.25);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.recipe-frame img { width: 70%; height: 70%; object-fit: contain; filter: sepia(0.55) contrast(0.95); mix-blend-mode: multiply; }
+.recipe-frame .fallback { font-size: 26px; font-weight: 800; color: var(--ink-2); }
+.recipe:hover .recipe-frame { transform: translateY(-3px) rotate(-1deg); box-shadow: inset 0 0 0 4px rgba(214, 190, 140, 0.55), inset 0 0 0 5px rgba(105, 74, 40, 0.35), 0 6px 14px rgba(58, 36, 16, 0.3); }
+.recipe-name { font-size: 13px; font-weight: 700; text-align: center; }
+
+/* มีสกิลแล้วแต่ยังไม่เคยทำ: แสดงสูตรครบ แต่เป็นสีเทาจางๆ */
+.recipe.known .recipe-frame { border-color: var(--ink-3); background: rgba(255, 238, 200, 0.1); }
+.recipe.known .recipe-frame img { filter: grayscale(1) contrast(0.85); opacity: 0.45; mix-blend-mode: multiply; }
+.recipe.known .recipe-frame .fallback { color: var(--ink-3); }
+.recipe.known .recipe-name { color: var(--ink-3); font-weight: 600; }
+
+/* ยังไม่อัปสกิล: เห็นสูตรแต่เป็นขาวดำ + กรอบเส้นประ */
+.recipe.locked .recipe-frame { background: transparent; border-style: dashed; border-color: var(--ink-3); box-shadow: none; }
+.recipe.locked .recipe-frame img { filter: grayscale(1) contrast(1.1); opacity: 0.7; mix-blend-mode: multiply; }
+.recipe.locked .recipe-frame .fallback { color: var(--ink-3); }
+.recipe.locked .recipe-frame svg { width: 40%; height: 40%; color: var(--ink-3); }
+.recipe.locked .recipe-name { color: var(--ink-3); }
+.recipe.locked:hover .recipe-frame { transform: none; }
+
+.empty-cat { grid-column: 1 / -1; padding: 40px 0; font-size: 13px; text-align: center; color: var(--ink-3); }
+
+/* ---------------------------------------------------------------- ปุ่มปิด */
+.book-close {
+    position: absolute;
+    top: -14px;
+    left: -14px;
+    z-index: 5;
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+    color: var(--gold);
+    background: var(--leather);
+    border: 1px solid rgba(201, 163, 91, 0.6);
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 200ms ease 900ms, transform 120ms ease;
+}
+.book.open .book-close { opacity: 1; }
+.book-close:hover { transform: scale(1.08); }
+
+/* ---------------------------------------------------------------- tooltip วัตถุดิบ */
+.book-tip {
+    position: fixed;
+    z-index: 50;
+    min-width: 190px;
+    max-width: 260px;
+    padding: 12px 14px;
+    color: var(--ink);
+    pointer-events: none;
+    background: var(--paper-grain), linear-gradient(180deg, #e8d6ad, #d6bd8a);
+    border: 1px solid var(--ink-3);
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.tip-name { font-size: 14px; font-weight: 800; }
+.tip-sub { margin-top: 2px; font-size: 11px; color: var(--ink-3); }
+.tip-title { margin: 10px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-2); }
+.tip-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 12px; }
+.tip-row .ico { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+.tip-row .ico img { width: 100%; height: 100%; object-fit: contain; filter: sepia(0.55); mix-blend-mode: multiply; }
+.tip-row .ico .fallback { font-size: 12px; font-weight: 800; color: var(--ink-2); }
+.tip-row .lbl { flex: 1; }
+.tip-row .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tip-locked { font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+.tip-sub.tip-need { color: #8b2b1f; font-weight: 700; }
+/* สูตรที่ยังไม่อัปสกิล: รูปวัตถุดิบขาวดำ */
+.book-tip.tip-mono .tip-row .ico img { filter: grayscale(1) contrast(1.1); opacity: 0.75; }
+.book-tip.tip-mono .tip-row .lbl,
+.book-tip.tip-mono .tip-row .amt { color: var(--ink-3); }
+.tip-row.unknown .ico .q {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-3);
+    border: 1px dashed var(--ink-3);
+    border-radius: 50%;
+}
+.tip-row.unknown .lbl,
+.tip-row.unknown .amt { color: var(--ink-3); letter-spacing: 0.1em; }
+
+/* ================================================================ ธีมตำราหมอยา (Config.Books[].theme = 'medic')
+   สมุดแพทย์ยุค 1890: ปกผ้าเขียวขวดยา ขอบทองเหลือง กระดาษงาช้างตีเส้นแบบสมุดจด
+   กรอบสูตร = ฉลากร้านยา มีเครื่องหมาย ℞ ที่คั่น = สีขวดยา (น้ำเงินโคบอลต์ อำพัน เขียว แดงเลือดหมู) */
+.book-layer[data-theme="medic"] {
+    --paper: #e6dec6;
+    --paper-2: #d3c8a8;
+    --paper-edge: #b3a47e;
+    --ink: #1f2c28;
+    --ink-2: #34524a;
+    --ink-3: #6e817a;
+    --leather: #1d3a2f;
+    --gold: #b89c5c;
+    --rx: #7a2a24;
+    --rule: rgba(43, 74, 122, 0.13);
+    --margin-line: rgba(122, 42, 36, 0.28);
+}
+
+/* ปกผ้า: ทอแนวตั้ง/แนวนอนจางๆ แทนหนังถลอก */
+.book-layer[data-theme="medic"] .cover {
+    background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.12) 5%, transparent 9%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px),
+        radial-gradient(circle at 100% 0%, rgba(120, 150, 120, 0.22), transparent 14%),
+        radial-gradient(circle at 100% 100%, rgba(120, 150, 120, 0.2), transparent 12%),
+        radial-gradient(ellipse at 40% 30%, rgba(255, 255, 255, 0.07), transparent 60%),
+        var(--leather-wear),
+        var(--leather);
+}
+.book-layer[data-theme="medic"] .cover-frame {
+    border-color: rgba(184, 156, 92, 0.6);
+    box-shadow: inset 0 0 0 5px rgba(18, 38, 30, 0.7), inset 0 0 0 6px rgba(184, 156, 92, 0.32);
+}
+.book-layer[data-theme="medic"] .cover-sub { letter-spacing: 0.42em; }
+
+/* กระดาษสมุดแพทย์: เส้นบรรทัดฟ้าจาง + เส้นกั้นหน้าแดง ไม่มีรอยแก้วกาแฟ */
+.book-layer[data-theme="medic"] .page-right,
+.book-layer[data-theme="medic"] .turn-front {
+    background-image:
+        linear-gradient(90deg, rgba(30, 40, 30, 0.5) 0%, rgba(30, 40, 30, 0.14) 6%, transparent 15%),
+        linear-gradient(90deg, transparent 38px, var(--margin-line) 38px, var(--margin-line) 39px, transparent 39px),
+        repeating-linear-gradient(180deg, transparent 0 27px, var(--rule) 27px 28px),
+        var(--paper-grain),
+        var(--paper-blotch),
+        radial-gradient(ellipse at 50% 42%, rgba(255, 252, 238, 0.35), transparent 65%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    background-position: 0 0, 0 0, 0 12px, 0 0, 37% 61%, 0 0, 0 0;
+}
+.book-layer[data-theme="medic"] .page-left,
+.book-layer[data-theme="medic"] .turn-back {
+    background-image:
+        linear-gradient(270deg, rgba(30, 40, 30, 0.5) 0%, rgba(30, 40, 30, 0.14) 6%, transparent 15%),
+        linear-gradient(270deg, transparent 38px, var(--margin-line) 38px, var(--margin-line) 39px, transparent 39px),
+        repeating-linear-gradient(180deg, transparent 0 27px, var(--rule) 27px 28px),
+        var(--paper-grain),
+        var(--paper-blotch),
+        radial-gradient(ellipse at 50% 42%, rgba(255, 252, 238, 0.35), transparent 65%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    background-position: 0 0, 0 0, 0 12px, 0 0, 71% 18%, 0 0, 0 0;
+}
+.book-layer[data-theme="medic"] .page::after {
+    box-shadow:
+        inset 0 0 6px rgba(30, 30, 20, 0.7),
+        inset 0 0 26px rgba(70, 64, 40, 0.45),
+        inset 0 0 110px rgba(90, 84, 50, 0.3);
+}
+.book-layer[data-theme="medic"] .book .page { text-shadow: 0 0 1px rgba(31, 44, 40, 0.3); }
+
+/* ลายคั่นกลาง: กากบาทเล็ก (สัญลักษณ์ยา) แทนจุด */
+.book-layer[data-theme="medic"] .ornament {
+    background:
+        linear-gradient(var(--rx), var(--rx)) center / 2px 10px no-repeat,
+        linear-gradient(var(--rx), var(--rx)) center / 10px 2px no-repeat,
+        linear-gradient(var(--ink-3), var(--ink-3)) left center / 52px 1px no-repeat,
+        linear-gradient(var(--ink-3), var(--ink-3)) right center / 52px 1px no-repeat;
+}
+
+/* ที่คั่น = สีขวดยา */
+.book-layer[data-theme="medic"] .tab:nth-child(1) { background: #6e2a2a; }
+.book-layer[data-theme="medic"] .tab:nth-child(2) { background: #2b4a7a; }
+.book-layer[data-theme="medic"] .tab:nth-child(3) { background: #8a5d1c; }
+.book-layer[data-theme="medic"] .tab:nth-child(4) { background: #2f5a46; }
+.book-layer[data-theme="medic"] .tab:nth-child(5) { background: #4b3f5e; }
+
+/* กรอบสูตร = ฉลากร้านยา: พื้นงาช้าง เส้นคู่ มุมตัด ℞ มุมซ้ายบน */
+.book-layer[data-theme="medic"] .recipe-frame {
+    position: relative;
+    background: rgba(250, 246, 230, 0.55);
+    border: 1.5px solid var(--ink-2);
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 3px rgba(250, 246, 230, 0.7), inset 0 0 0 4px rgba(52, 82, 74, 0.45), 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.book-layer[data-theme="medic"] .recipe-frame::before {
+    content: "\211E";
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    font-size: 13px;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--rx);
+    opacity: 0.85;
+}
+.book-layer[data-theme="medic"] .recipe:hover .recipe-frame {
+    box-shadow: inset 0 0 0 3px rgba(250, 246, 230, 0.7), inset 0 0 0 4px rgba(52, 82, 74, 0.45), 0 6px 14px rgba(30, 44, 40, 0.25);
+}
+.book-layer[data-theme="medic"] .recipe-frame img { filter: sepia(0.25) hue-rotate(40deg) contrast(1.05); }
+.book-layer[data-theme="medic"] .recipe.known .recipe-frame { background: rgba(250, 246, 230, 0.25); border-color: var(--ink-3); }
+.book-layer[data-theme="medic"] .recipe.known .recipe-frame::before,
+.book-layer[data-theme="medic"] .recipe.locked .recipe-frame::before { color: var(--ink-3); opacity: 0.6; }
+.book-layer[data-theme="medic"] .recipe.locked .recipe-frame { background: transparent; box-shadow: none; border-style: dashed; }
+
+.book-layer[data-theme="medic"] .book-close { border-color: rgba(184, 156, 92, 0.6); }
+
+/* tooltip = ใบสั่งยา */
+.book-layer[data-theme="medic"] .book-tip {
+    background:
+        repeating-linear-gradient(180deg, transparent 0 21px, var(--rule) 21px 22px),
+        var(--paper-grain),
+        linear-gradient(180deg, #f1ead4, #ddd3b6);
+    border-color: var(--ink-3);
+    border-top: 3px solid var(--rx);
+}
+.book-layer[data-theme="medic"] .tip-row .ico img { filter: sepia(0.25) hue-rotate(40deg); }

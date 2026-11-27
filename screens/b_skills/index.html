@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Skills</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="exp-root" class="exp-root" aria-live="polite"></main>
+
+    <section id="tree" class="tree" hidden>
+        <div class="tree-panel" role="dialog" aria-labelledby="tree-title">
+            <header class="tree-header">
+                <div class="tree-title-row">
+                    <h1 id="tree-title" class="tree-title">SKILL</h1>
+                    <button id="tree-close" class="tree-close" type="button" aria-label="ปิด">×</button>
+                </div>
+            </header>
+
+            <div id="tree-viewport" class="tree-viewport">
+                <div id="tree-board" class="tree-board">
+                    <svg id="tree-links" class="tree-links" aria-hidden="true"></svg>
+                    <div id="tree-stats" class="tree-stats">
+                        <span id="tree-level" class="tree-level">Lv.1</span>
+                        <div class="tree-exp">
+                            <div class="exp-bar"><div id="tree-fill" class="exp-fill"></div></div>
+                            <span id="tree-exp-text" class="tree-exp-text">0 / 100 EXP</span>
+                        </div>
+                        <span class="tree-points">แต้ม <strong id="tree-points">0</strong></span>
+                    </div>
+                </div>
+                <div id="tree-tooltip" class="tree-tooltip" hidden></div>
+            </div>
+
+            <footer class="tree-footer">
+                <span id="tree-hint" class="tree-hint">ลูกกลิ้ง = ซูม · ลากเมาส์ = เลื่อน · ดับเบิลคลิก = รีเซ็ต</span>
+                <span class="tree-esc">[ESC] ปิด</span>
+            </footer>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>

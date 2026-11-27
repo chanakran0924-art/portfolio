@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Goat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <section id="hud" class="hud" aria-live="polite">
+        <header class="hud-head">
+            <span class="hud-title">แพะของคุณ</span>
+            <span id="state" class="hud-state"></span>
+        </header>
+
+        <div class="stat" id="food">
+            <div class="stat-row">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21c1-6 1-10-1-15 3 3 4 7 4 15M12 21c0-7 0-12 2-17 1 5 0 11-1 17M19 21c-1-5 0-9 2-13-3 2-5 6-5 13"/></svg>
+                <span class="label">อาหาร</span>
+                <span class="value">0%</span>
+            </div>
+            <div class="bar"><i class="fill"></i><b class="mark"></b></div>
+        </div>
+
+        <div class="stat" id="water">
+            <div class="stat-row">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4.5 6 8 6 11.5a6 6 0 0 1-12 0C6 11 9 7.5 12 3z"/></svg>
+                <span class="label">น้ำ</span>
+                <span class="value">0%</span>
+            </div>
+            <div class="bar"><i class="fill"></i><b class="mark"></b></div>
+        </div>
+
+        <div class="stat" id="milk">
+            <div class="stat-row">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v3l-2 3v11a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V9l-2-3V3M8 12h8"/></svg>
+                <span class="label">พร้อมรีดนม</span>
+                <span class="value">0%</span>
+            </div>
+            <div class="bar"><i class="fill"></i></div>
+        </div>
+
+        <footer class="hud-foot">
+            <span id="hint" class="hint"></span>
+            <span id="left" class="left" title="รีดได้อีก"></span>
+        </footer>
+    </section>
+    <script src="app.js"></script>
+</body>
+</html>

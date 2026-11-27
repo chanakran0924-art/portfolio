@@ -1,0 +1,383 @@
+/* Same look as b_menu: black panel, white text, hairline frame */
+:root {
+    font-family: "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    --black: #050505;
+    --white: #f5f5f5;
+    --grey-1: rgba(255, 255, 255, 0.72);
+    --grey-2: rgba(255, 255, 255, 0.48);
+    --grey-3: rgba(255, 255, 255, 0.18);
+    --grey-4: rgba(255, 255, 255, 0.07);
+    --jail: #e0a96d;
+    --danger: #e07a6d;
+    --display: "Cormorant SC", "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: transparent !important;
+}
+
+body { color: var(--white); user-select: none; }
+
+.hidden { display: none !important; }
+
+.panel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(520px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+    padding: 22px 18px 12px;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--grey-3);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #0f0f0f, var(--black) 40%);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    animation: arrive 160ms ease-out;
+}
+
+.panel::before {
+    position: absolute;
+    inset: 5px;
+    border: 1px solid var(--grey-4);
+    border-radius: 13px;
+    content: "";
+    pointer-events: none;
+}
+
+@keyframes arrive {
+    from { opacity: 0; transform: translate(-50%, calc(-50% + 6px)); }
+    to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+.panel-header { display: grid; gap: 2px; padding: 0 4px 12px; text-align: center; }
+.eyebrow { color: var(--grey-2); font-family: var(--display); font-size: 13px; }
+h1 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.4; }
+
+.rule { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.rule::before, .rule::after { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--grey-3)); content: ""; }
+.rule::after { background: linear-gradient(90deg, var(--grey-3), transparent); }
+.rule span { width: 5px; height: 5px; background: var(--grey-1); transform: rotate(45deg); }
+
+.view { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+
+/* ---------------------------------------------------------------- toolbar / list */
+.toolbar { display: flex; gap: 8px; }
+
+input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--grey-3);
+    border-radius: 10px;
+    outline: none;
+    background: var(--grey-4);
+    color: var(--white);
+    font: inherit;
+    font-size: 14px;
+    user-select: text;
+    transition: border-color 120ms ease;
+}
+input:focus { border-color: var(--grey-1); }
+input::placeholder { color: var(--grey-2); }
+input[type="number"] { font-variant-numeric: tabular-nums; }
+input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+
+.btn {
+    flex: 0 0 auto;
+    padding: 9px 14px;
+    border: 1px solid var(--grey-3);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--white);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background 120ms ease, border-color 120ms ease;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--grey-2); }
+.btn-primary { border-color: var(--white); background: var(--white); color: var(--black); }
+.btn-primary:hover { background: var(--grey-1); border-color: var(--grey-1); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+.list {
+    display: grid;
+    grid-auto-rows: max-content;
+    gap: 4px;
+    max-height: min(420px, calc(100vh - 300px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+.list::-webkit-scrollbar { display: none; }
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 7px 8px 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: var(--grey-4);
+    transition: background 120ms ease, border-color 120ms ease;
+}
+.row.clickable { cursor: pointer; }
+.row.clickable:hover { background: rgba(255, 255, 255, 0.1); }
+.row.selected { border-color: var(--grey-1); background: rgba(255, 255, 255, 0.12); }
+.row.locked { opacity: 0.45; }
+
+.row-main { display: grid; flex: 1 1 auto; min-width: 0; gap: 2px; }
+.row-label { overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: var(--grey-2); font-size: 11.5px; }
+
+.chip {
+    padding: 0 7px;
+    border: 1px solid var(--grey-3);
+    border-radius: 999px;
+    color: var(--grey-1);
+    font-size: 11px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+}
+.chip-jail { border-color: rgba(224, 169, 109, 0.45); color: var(--jail); }
+
+.row-actions { display: flex; flex: 0 0 auto; gap: 4px; }
+.icon-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--grey-2);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+.icon-btn:hover { color: var(--white); background: rgba(255, 255, 255, 0.08); }
+.icon-btn.danger:hover, .icon-btn.armed { color: var(--danger); border-color: rgba(224, 122, 109, 0.5); }
+.icon-btn.armed { width: auto; padding: 0 8px; font-size: 12px; }
+
+.empty { margin: 18px 0; color: var(--grey-2); font-size: 13px; text-align: center; }
+
+/* ---------------------------------------------------------------- confirm bar */
+.confirm {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 10px 14px;
+    border: 1px solid var(--grey-3);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+}
+.confirm-text { display: grid; flex: 1 1 auto; min-width: 0; gap: 1px; }
+.confirm-label { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.confirm-detail { color: var(--grey-1); font-size: 12px; }
+
+/* ---------------------------------------------------------------- form */
+.form { display: grid; gap: 12px; }
+.field { display: grid; flex: 1 1 0; gap: 5px; min-width: 0; }
+.field-label { color: var(--grey-1); font-size: 12.5px; }
+.field-hint { color: var(--grey-2); font-size: 11px; }
+.field-row { display: flex; gap: 10px; }
+.form-note { margin: 0; color: var(--grey-2); font-size: 11.5px; }
+.form-error { margin: 0; color: var(--danger); font-size: 12.5px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---------------------------------------------------------------- footer */
+.panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--grey-4);
+}
+.status { overflow: hidden; color: var(--grey-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.status.ok { color: var(--grey-1); }
+.status.error { color: var(--danger); }
+
+.close {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border: 1px solid var(--grey-3);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--grey-1);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12.5px;
+}
+.close:hover { color: var(--white); border-color: var(--grey-2); }
+kbd { color: var(--grey-2); font-family: inherit; font-size: 10.5px; }
+
+/* ---------------------------------------------------------------- wanted poster */
+/* Holder on the right side of the screen. The poster inside (.style-wanted) is the same design as the
+   map poster in b_textscene, drawn at 480px and scaled down with zoom. */
+.poster {
+    position: absolute;
+    top: 50%;
+    right: clamp(20px, 4vw, 70px);
+    z-index: 5;
+    pointer-events: none;
+    transform: translateY(-50%) rotate(-1.5deg);
+    animation: poster-in 380ms cubic-bezier(.2, .9, .3, 1.1);
+}
+.poster .style-wanted { zoom: 0.58; }
+.poster.leaving { animation: poster-out 320ms ease-in forwards; }
+
+@keyframes poster-in {
+    from { opacity: 0; transform: translate(60px, -50%) rotate(4deg); }
+    to { opacity: 1; transform: translateY(-50%) rotate(-1.5deg); }
+}
+@keyframes poster-out {
+    to { opacity: 0; transform: translate(60px, -50%) rotate(4deg); }
+}
+
+/* ใบประกาศจับ (b_police) — ชุดเดียวกันทั้งใบที่แปะบนแมพ (b_textscene) และใบที่เด้งบนจอ (b_police)
+   ออกแบบที่ความกว้าง 480px: กระดาษเก่าขอบไหม้ฉีก (SVG filter #wp-rough), หมึกลอก (#wp-ink) ต้องมี <svg> filter ใน index.html */
+.style-wanted {
+    --ink: #2b1a0c;
+    --ink-soft: rgba(43, 26, 12, 0.72);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    width: 480px;
+    padding: 30px 36px 34px;
+    color: var(--ink);
+    text-align: center;
+    background: none;
+    box-shadow: none;
+    border: 0;
+}
+.style-wanted > * { position: relative; z-index: 1; }
+
+/* กระดาษ: สี + เกรน + คราบ + ขอบไหม้ แล้วบิดขอบให้ขาดด้วย displacement */
+.style-wanted > .wp-paper {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    filter: url(#wp-rough) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.12 0 0 0 0 0.04 0 0 0 1.1 -0.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='720' preserveAspectRatio='none'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.17 0 0 0 0 0.05 0 0 0 1.6 -0.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E") 0 0 / 100% 100%,
+        radial-gradient(ellipse at 50% 42%, #dcc392 0%, #c9a670 45%, #a07a45 75%, #5a3816 95%, #2a1606 100%);
+    box-shadow: inset 0 0 46px 14px rgba(45, 22, 5, 0.7), inset 0 0 6px 3px rgba(20, 8, 0, 0.9);
+}
+
+/* หมึกพิมพ์ลอกเป็นจุดๆ */
+.wp-head, .wp-dead, .wp-reward b { filter: url(#wp-ink); }
+
+.wp-head {
+    font-family: "Alfa Slab One", "Rye", Georgia, serif;
+    font-size: 76px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.wp-photo {
+    width: 360px;
+    height: 400px;
+    margin: 14px 0 12px;
+    overflow: hidden;
+    border: 3px solid rgba(43, 26, 12, 0.85);
+    outline: 1px solid rgba(43, 26, 12, 0.5);
+    outline-offset: 4px;
+    background: radial-gradient(ellipse at 50% 35%, #cdb184, #8f6b3c 80%, #5e3f1c);
+}
+.wp-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) sepia(0.65) contrast(1.15) brightness(0.86);
+    mix-blend-mode: multiply;
+}
+.wp-photo::after {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(40, 22, 8, 0.6));
+    content: "";
+}
+.wp-sil { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgba(43, 26, 12, 0.72); }
+
+.wp-name {
+    max-width: 100%;
+    font-family: "Noto Serif Thai", serif;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.25;
+    word-break: break-word;
+}
+.wp-reason {
+    max-width: 100%;
+    margin-top: 4px;
+    font-family: "Noto Serif Thai", serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.35;
+    word-break: break-word;
+}
+.wp-reason span, .wp-reward span { color: var(--ink-soft); font-weight: 700; }
+.wp-reward {
+    margin-top: 6px;
+    font-family: "Noto Serif Thai", serif;
+    font-size: 24px;
+    font-weight: 700;
+}
+.wp-reward b {
+    margin-left: 8px;
+    font-family: "Alfa Slab One", "Rye", Georgia, serif;
+    font-size: 54px;
+    font-weight: 400;
+    vertical-align: -6px;
+}
+.wp-dead {
+    margin-top: 8px;
+    font-family: "Alfa Slab One", "Rye", Georgia, serif;
+    font-size: 40px;
+    line-height: 1.05;
+    white-space: nowrap;
+}
+.wp-foot { margin-top: 8px; color: var(--ink-soft); font-family: "Noto Serif Thai", serif; font-size: 16px; }
+
+/* ตราประทับเมื่อจับได้ / มอบตัว / ยกเลิก */
+.wp-stamp {
+    position: absolute !important;
+    top: 38%;
+    left: 50%;
+    z-index: 2 !important;
+    padding: 6px 22px;
+    border: 7px double rgba(160, 24, 16, 0.85);
+    border-radius: 10px;
+    color: rgba(160, 24, 16, 0.9);
+    font-family: "Noto Serif Thai", serif;
+    font-size: 62px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: rgba(220, 195, 146, 0.35);
+    transform: translate(-50%, -50%) rotate(-16deg);
+    filter: url(#wp-ink);
+}
+
+/* b_police markup keeps the charge text in its own span */
+.wp-reason .wp-value { color: var(--ink); }

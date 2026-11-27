@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <title>b_handcraft MOCK</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 60%, #4a3a2a, #15110d 70%); }
+        #mock-bar { position: fixed; top: 8px; right: 8px; z-index: 99999; display: flex; gap: 6px; flex-wrap: wrap; max-width: 420px; justify-content: flex-end; font: 12px sans-serif; }
+        #mock-bar button { padding: 4px 8px; cursor: pointer; }
+        #mock-log { position: fixed; bottom: 8px; right: 8px; z-index: 99999; background: #000a; color: #9f9; font: 11px monospace; padding: 6px; max-width: 360px; max-height: 140px; overflow: auto; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <div id="bench" class="hidden">
+        <aside class="bag" id="bag">
+            <div class="bag-head">
+                <input type="text" id="search" autocomplete="off" spellcheck="false">
+                <h2 id="t-bag"></h2>
+                <span></span>
+            </div>
+            <div class="grid-shell"><div class="grid" id="items"></div></div>
+            <p class="hint" id="t-bagHint"></p>
+        </aside>
+
+        <aside class="book" id="book">
+            <p class="book-title" id="t-recipes"></p>
+            <div id="book-list"></div>
+        </aside>
+
+        <section class="panel recipe" id="recipe">
+            <div class="eyebrow" id="t-title"></div>
+            <h1 id="r-label"></h1>
+            <div class="needs" id="r-needs"></div>
+            <button type="button" class="btn primary" id="r-action"></button>
+            <div class="cost hidden" id="r-cost"></div>
+            <div class="progress hidden" id="r-progress"><i></i></div>
+            <div class="game hidden" id="game">
+                <p class="game-title" id="game-title"></p>
+                <p class="game-hint" id="game-hint"></p>
+                <div class="game-time" id="game-time"></div>
+            </div>
+            <div class="others" id="r-others"></div>
+        </section>
+
+        <footer class="panel footer">
+            <span class="hint" id="t-keys"></span>
+        </footer>
+
+        <div class="pops" id="pops"></div>
+        <div class="tip hidden" id="tip"></div>
+        <img class="ghost hidden" id="ghost" alt="">
+    </div>
+
+    <div id="mock-bar">
+        <button onclick="mockOpen()">เปิด UI</button>
+        <button onclick="mockClear()">ล้างโต๊ะ</button>
+        <button onclick="mockMini()">มินิเกม</button>
+        <button onclick="mockSend({action:'close'})">ปิด</button>
+    </div>
+    <div id="mock-log"></div>
+
+    <script>
+        // ---- fake game state
+        const ITEMS = [
+            { key: 'stick',     item: 'b_wood',          label: 'กิ่งไม้',            max: 6 },
+            { key: 'string',    item: 'rope',            label: 'เชือก',              max: 3 },
+            { key: 'bow',       item: 'WEAPON_BOW',      label: 'Bow',                max: 1 },
+            { key: 'arrowhead', item: 'arrowhead',       label: 'หัวธนู',             max: 1 },
+            { key: 'grip',      item: 'bow_grip',        label: 'ด้ามธนู',            max: 1 },
+            { key: 'leaf',      item: 'leaf',            label: 'ใบไม้',              max: 5 },
+            { key: 'barrel',    item: 'pump_barrel',     label: 'ลำกล้องปั๊มช็อตกัน',   max: 1 },
+            { key: 'action',    item: 'pump_receiver',   label: 'โครงปั๊มช็อตกัน',     max: 1 },
+            { key: 'stock',     item: 'pump_stock',      label: 'พานท้ายปั๊มช็อตกัน',  max: 1 },
+        ];
+        const RECIPES = [
+            { id: 'bow',            label: 'Bow',                needs: { stick: 3 } },
+            { id: 'improved_bow',   label: 'Improved Bow',         needs: { bow: 1, arrowhead: 1, stick: 5 } },
+            { id: 'double_shotgun', label: 'Double Barrel Shotgun',   needs: { barrel: 1, action: 1, stock: 1 } },
+            { id: 'rope',           label: 'เชือก',              needs: { leaf: 5 }, noCost: true },
+        ];
+        const BAG = [
+            { name: 'b_wood', label: 'กิ่งไม้', count: 12 },
+            { name: 'rope', label: 'เชือก', count: 3 },
+            { name: 'WEAPON_BOW', label: 'Bow', count: 1 },
+            { name: 'arrowhead', label: 'หัวธนู', count: 2 },
+            { name: 'bow_grip', label: 'ด้ามธนู', count: 1 },
+            { name: 'leaf', label: 'ใบไม้', count: 10 },
+            { name: 'pump_barrel', label: 'ลำกล้องปั๊มช็อตกัน', count: 1 },
+            { name: 'pump_receiver', label: 'โครงปั๊มช็อตกัน', count: 1 },
+            { name: 'pump_stock', label: 'พานท้ายปั๊มช็อตกัน', count: 1 },
+            { name: 'bread', label: 'ขนมปัง', count: 2 },
+        ];
+        const MTEXT = {
+            title: 'โต๊ะคราฟ', bag: 'กระเป๋า', search: 'Search',
+            bagHint: 'ลากของที่ใช้ได้ (สว่าง) ไปวางบนโต๊ะ · ลากของบนโต๊ะกลับมาที่นี่เพื่อเก็บคืน',
+            keys: 'ลากวาง / ย้าย · ลากกลับกระเป๋า = เก็บคืน · Esc ออก (ของยังอยู่บนโต๊ะ)',
+            recipes: 'สูตร', craft: 'คราฟ', costLabel: 'ค่าคราฟต่อครั้ง (ยกเว้นเชือก)', cost: 20000, collect: 'หยิบ %s', onTable: 'บนโต๊ะ %d/%d',
+            imagePath: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' rx='8' fill='%23443322'/><text x='32' y='36' font-size='9' text-anchor='middle' fill='white'>%s</text></svg>",
+        };
+        let mcounts = {}, mresult = null, pieces = [], seq = 0;
+
+        const log = (m) => { const l = document.getElementById('mock-log'); l.textContent = m + '\n' + l.textContent; };
+        const mockSend = (d) => window.postMessage(d, '*');
+        const pushTable = () => mockSend({ action: 'table', counts: { ...mcounts }, result: mresult });
+        const bagLeft = () => BAG.map((b) => {
+            const it = ITEMS.find((i) => i.item === b.name);
+            return { ...b, count: b.count - (it ? mcounts[it.key] || 0 : 0) };
+        }).filter((b) => b.count > 0);
+
+        function mockOpen() {
+            mcounts = {}; mresult = null;
+            mockSend({ action: 'open', text: MTEXT, items: ITEMS, recipes: RECIPES, bag: bagLeft() });
+        }
+        function mockClear() { mcounts = {}; mresult = null; mockSend({ action: 'bag', bag: bagLeft() }); pushTable(); }
+        function mockMini() {
+            mockSend({ action: 'minigame', settings: { hammers: 9, bombs: 7, duration: 8000, life: 650, bombPenalty: 30 },
+                text: { title: 'ตีให้ทัน', perfect: 'ค้อน', miss: 'ประกาย' } });
+        }
+
+        // ---- fake NUI callbacks
+        window.fetch = (url, opts) => {
+            const name = String(url).split('/').pop();
+            const body = opts && opts.body ? JSON.parse(opts.body) : {};
+            log(name + ' ' + JSON.stringify(body));
+            let reply = {};
+            switch (name) {
+                case 'drop': {
+                    const it = ITEMS.find((i) => i.key === body.key);
+                    if (it && (mcounts[it.key] || 0) < it.max) { mcounts[it.key] = (mcounts[it.key] || 0) + 1; }
+                    mockSend({ action: 'bag', bag: bagLeft() }); pushTable();
+                    break;
+                }
+                case 'craft': {
+                    const ms = 1500;
+                    mockSend({ action: 'crafting', ms });
+                    setTimeout(() => {
+                        mcounts = {}; mresult = body.id;
+                        mockSend({ action: 'crafted' }); mockSend({ action: 'bag', bag: bagLeft() }); pushTable();
+                    }, ms);
+                    break;
+                }
+                case 'collect': mresult = null; pushTable(); break;
+                case 'craftScore': case 'craftCancel': mockSend({ action: 'crafted' }); break;
+                case 'close': mockSend({ action: 'close' }); break;
+            }
+            return Promise.resolve({ json: () => Promise.resolve(reply) });
+        };
+        window.addEventListener('load', mockOpen);
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

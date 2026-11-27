@@ -1,0 +1,176 @@
+@font-face {
+    font-family: "Noto Sans Thai";
+    src: url("fonts/NotoSansThai.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: normal;
+    font-family: "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    --paper: #f2e7ce;
+    --muted: #c7bda7;
+    --gold: #d2a961;
+    --danger: #c4553b;
+    --calm: #7fa65a;
+    --panel: rgba(10, 12, 10, 0.88);
+    --border: rgba(255, 255, 255, 0.85);
+    /* ตำแหน่งจากขอบล่าง (อยู่เหนือข้อความ b_menu) */
+    --bottom: 12.5vh;
+    --width: 340px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: transparent !important;
+}
+
+.tension {
+    position: fixed;
+    bottom: var(--bottom);
+    left: 50%;
+    width: var(--width);
+    padding: 8px 12px 10px;
+    color: var(--paper);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.96);
+    transition: opacity 170ms ease, transform 170ms ease;
+    pointer-events: none;
+}
+
+.tension.visible {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+/* สายใกล้ขาด สั่นเตือน */
+.tension.visible.critical {
+    animation: shake 120ms linear infinite;
+}
+
+.tension-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.tension-label {
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.tension-status {
+    padding: 0 8px;
+    font-size: 11px;
+    line-height: 1.6;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+}
+
+.tension.pull .tension-status {
+    color: #e88a6e;
+}
+
+.tension.rest .tension-status {
+    color: #a7c98a;
+}
+
+.tension-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tension-arrow {
+    min-width: 28px;
+    color: rgba(255, 255, 255, 0.18);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    transition: color 150ms ease;
+}
+
+/* ฝั่งที่ต้องกดดึงสวน (ตรงข้ามกับทางที่ปลาดิ้นไป) */
+.tension-arrow.active {
+    color: #ffffff;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    animation: pulse 500ms ease-in-out infinite alternate;
+}
+
+.tension-track {
+    position: relative;
+    flex: 1;
+    height: 14px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+}
+
+/* โซนอันตราย 80-100% */
+.tension-danger {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 20%;
+    background: repeating-linear-gradient(
+        -45deg,
+        rgba(196, 85, 59, 0.28) 0 4px,
+        rgba(196, 85, 59, 0.08) 4px 8px
+    );
+}
+
+.tension-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0%;
+    background: var(--fill, var(--calm));
+    border-radius: 999px;
+    box-shadow: 0 0 8px var(--fill, var(--calm));
+    transition: width 90ms linear, background-color 150ms ease;
+}
+
+.tension-percent {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulse {
+    from { opacity: 0.55; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes shake {
+    0% { transform: translate(-50%, 0); }
+    25% { transform: translate(calc(-50% - 2px), 0); }
+    75% { transform: translate(calc(-50% + 2px), 0); }
+    100% { transform: translate(-50%, 0); }
+}
