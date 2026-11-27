@@ -1,5 +1,8 @@
 (function () {
-    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The art (colour journey, flowers, fades, monologue) is slow and gentle, so it always plays.
+    // Only harsh motion (smooth-scroll jumps) follows the OS "reduce motion" setting, via `calm`.
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var reduce = false;
     var fine = window.matchMedia("(pointer: fine)").matches;
 
     // every visit starts at the opening scene: no restored scroll position, no #hash jump
@@ -147,6 +150,8 @@
         }
 
         var flowers = [], next = 0, t0 = performance.now(), running = true;
+        // open on a garden already in motion: some sprouting, some in bloom, some wilting
+        for (var s0 = 0; s0 < 9; s0++) { var f0 = spawn(); f0.t = rnd(0.8, GROW + BLOOM + HOLD + WILT * 0.6); flowers.push(f0); }
         function frame(ms) {
             if (!running) return;
             var now = (ms - t0) / 1000;
@@ -740,7 +745,7 @@
     function go(key) {
         var el = key === "home" ? null : document.getElementById(key);
         var y = el ? el.getBoundingClientRect().top + scrollY - 40 : 0;
-        scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+        scrollTo({ top: y, behavior: calm ? "auto" : "smooth" });
     }
     items.forEach(function (b) { b.addEventListener("click", function () { go(b.dataset.go); }); });
 

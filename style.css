@@ -296,8 +296,8 @@ body[data-view="scripts"] .page-head { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    .rv, .ch { opacity: 1; transform: none; filter: none; }
+    /* only the fast film-grain flicker is switched off; the gentle art still plays */
+    .grain { animation: none; }
 }
 
 /* ================= film layer ================= */
@@ -381,11 +381,6 @@ body.ready .whisper { opacity: 1; }
 @media (max-width: 900px) {
     .hud { left: 18px; bottom: 74px; }
     .whisper { bottom: 18vh; white-space: nowrap; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .credo span, .mono-line { opacity: 1; filter: none; transform: none; }
-    .monologue { height: auto; }
-    .mono-stage { position: static; height: auto; display: flex; flex-direction: column; gap: 4vh; padding: 16vh 0; }
 }
 
 /* soft fades at the screen edges so fixed UI never sits on top of text */
@@ -523,10 +518,6 @@ body.lb-on, body.lb-on button { cursor: auto; }
     .featured { grid-template-columns: 1fr; }
     .marquee .skills strong { font-size: 52px; }
     .marquee .skills span { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .marquee .skills { animation: none; flex-wrap: wrap; width: auto; }
-    .marquee .skills li[aria-hidden="true"] { display: none; }
 }
 
 /* touch: sideways drags paint the hero, vertical swipes still scroll */
