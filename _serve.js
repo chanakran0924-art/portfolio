@@ -13,7 +13,8 @@ const types = {
     '.wav': 'audio/wav',
     '.mp3': 'audio/mpeg',
     '.mp4': 'video/mp4',
-    '.svg': 'image/svg+xml'
+    '.svg': 'image/svg+xml',
+    '.glb': 'model/gltf-binary'
 };
 
 function send(res, file, stat, start, end) {

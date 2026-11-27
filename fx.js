@@ -78,6 +78,182 @@
         addEventListener("keydown", enter);
     })(t0);
 
+    /* ---------- loader: flowers at the edges grow, bloom, wilt and die — like light projected on a wall ---------- */
+    (function () {
+        var host = $("#loader");
+        if (!host || reduce) return;
+        var cv = document.createElement("canvas");
+        cv.className = "bloom";
+        cv.setAttribute("aria-hidden", "true");
+        host.insertBefore(cv, host.firstChild);
+        var cx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0;
+        function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+        size();
+        addEventListener("resize", size);
+
+        var PETALS = [
+            [201, 122, 128], [214, 168, 96], [142, 59, 74], [155, 139, 180], [232, 214, 196], [190, 92, 70], [226, 190, 200]
+        ];
+        var STEM = [104, 120, 88], DEAD = [118, 92, 70];
+        function rnd(a, b) { return a + Math.random() * (b - a); }
+        function lerp(a, b, t) { return a + (b - a) * t; }
+        function mixc(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+        function rgba(c, a) { return "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + a.toFixed(3) + ")"; }
+        function ease(t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }
+        // life stages in seconds
+        var GROW = 2.6, BLOOM = 1.8, HOLD = 2.4, WILT = 3.2, DIE = 1.8, LIFE = GROW + BLOOM + HOLD + WILT + DIE;
+
+        function spawn() {
+            var side = Math.random(), x, y, dir;
+            var m = Math.min(W, H);
+            if (side < 0.36) { x = -4; y = rnd(H * 0.25, H * 1.02); dir = rnd(-1.2, -0.2); }            // left edge, reaching in and up
+            else if (side < 0.72) { x = W + 4; y = rnd(H * 0.25, H * 1.02); dir = Math.PI + rnd(0.2, 1.2); } // right edge
+            else { x = Math.random() < 0.5 ? rnd(0, W * 0.24) : rnd(W * 0.76, W); y = H + 4; dir = -Math.PI / 2 + rnd(-0.5, 0.5); } // bottom corners
+            var len = rnd(0.18, 0.42) * m;
+            var bend = rnd(-0.6, 0.6);
+            var n = 5 + (Math.random() * 4 | 0);
+            var petals = [];
+            for (var i = 0; i < n * 2; i++) petals.push({ a: (i / n) * Math.PI * 2 + (i >= n ? Math.PI / n : 0) + rnd(-0.15, 0.15), l: i >= n ? rnd(0.55, 0.72) : rnd(0.85, 1.15), fall: Math.random() < 0.55, fx: 0, fy: 0, vx: rnd(-12, 12), vy: rnd(8, 22), spin: rnd(-1.5, 1.5) });
+            return {
+                x: x, y: y, dir: dir, len: len, bend: bend, t: -rnd(0, 0.4),
+                size: rnd(0.12, 0.22) * m * 0.55, col: PETALS[Math.random() * PETALS.length | 0],
+                petals: petals, leaves: [rnd(0.32, 0.45), rnd(0.55, 0.72)], leafSide: Math.random() < 0.5 ? 1 : -1,
+                sway: rnd(0, 6.28)
+            };
+        }
+
+        // point on the stem at fraction s, with droop applied while wilting
+        function stemPoint(f, s, droop, now) {
+            var sway = Math.sin(now * 0.6 + f.sway) * 0.04 * s;
+            var a = f.dir + f.bend * s * 0.9 + sway;
+            // gravity pulls the upper part of the stem down as it wilts
+            var down = Math.PI / 2;
+            var d = a + (angDiff(a, down)) * droop * s * s * 0.85;
+            return { a: d };
+        }
+        function angDiff(a, b) { var d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; }
+
+        function walk(f, upto, droop, now, cb) {
+            var steps = 28, x = f.x, y = f.y, seg = f.len / steps, last = null;
+            for (var i = 1; i <= steps; i++) {
+                var s = i / steps;
+                if (s > upto + 1e-6) break;
+                var a = stemPoint(f, s, droop, now).a;
+                x += Math.cos(a) * seg; y += Math.sin(a) * seg;
+                last = { x: x, y: y, a: a, s: s };
+                cb(last);
+            }
+            return last;
+        }
+
+        var flowers = [], next = 0, t0 = performance.now(), running = true;
+        function frame(ms) {
+            if (!running) return;
+            var now = (ms - t0) / 1000;
+            cx.clearRect(0, 0, W, H);
+            if (now > next && flowers.length < 16) { flowers.push(spawn()); next = now + rnd(0.28, 0.7); }
+            // projector flicker: the whole image breathes a little
+            cv.style.opacity = (0.88 + Math.sin(now * 7.3) * 0.02 + Math.sin(now * 2.1) * 0.03).toFixed(3);
+
+            for (var k = flowers.length - 1; k >= 0; k--) {
+                var f = flowers[k];
+                f.t += 1 / 60;
+                var t = f.t;
+                if (t >= LIFE) { flowers.splice(k, 1); continue; }
+                if (t < 0) continue;
+                var grow = ease(t / GROW);
+                var bloom = ease((t - GROW) / BLOOM);
+                var wilt = ease((t - GROW - BLOOM - HOLD) / WILT);
+                var die = ease((t - GROW - BLOOM - HOLD - WILT) / DIE);
+                var alpha = 1 - die;
+                var stemCol = mixc(STEM, DEAD, wilt);
+
+                // stem
+                cx.save();
+                cx.lineCap = "round";
+                cx.shadowColor = rgba(stemCol, 0.35 * alpha);
+                cx.shadowBlur = 6;
+                cx.strokeStyle = rgba(stemCol, 0.85 * alpha);
+                cx.lineWidth = Math.max(1.2, f.len * 0.012);
+                cx.beginPath();
+                cx.moveTo(f.x, f.y);
+                var tip = walk(f, grow, wilt, now, function (p) { cx.lineTo(p.x, p.y); });
+                cx.stroke();
+
+                // leaves unfurl along the stem
+                walk(f, grow, wilt, now, function (p) {
+                    f.leaves.forEach(function (at, li) {
+                        if (Math.abs(p.s - Math.round(at * 28) / 28) > 1e-6) return;
+                        var open = ease((grow - at) / 0.25);
+                        if (open <= 0) return;
+                        var side = (li % 2 ? -1 : 1) * f.leafSide;
+                        var la = p.a + side * (0.9 - wilt * 0.5) + side * wilt * 0.6;
+                        var L = f.len * 0.16 * open * (1 - wilt * 0.25);
+                        cx.save();
+                        cx.translate(p.x, p.y);
+                        cx.rotate(la);
+                        cx.fillStyle = rgba(mixc(STEM, DEAD, wilt * 1.1), 0.75 * alpha);
+                        cx.beginPath();
+                        cx.moveTo(0, 0);
+                        cx.quadraticCurveTo(L * 0.5, -L * 0.32, L, 0);
+                        cx.quadraticCurveTo(L * 0.5, L * 0.32, 0, 0);
+                        cx.fill();
+                        cx.restore();
+                    });
+                });
+                cx.restore();
+
+                if (!tip || grow < 0.98) continue;
+
+                // flower head: bud → bloom → droop → petals fall
+                var head = f.size * (0.35 + 0.65 * bloom);
+                var petalCol = mixc(f.col, DEAD, wilt * 0.85);
+                cx.save();
+                cx.translate(tip.x, tip.y);
+                cx.shadowColor = rgba(f.col, 0.55 * alpha * (1 - wilt * 0.7));
+                cx.shadowBlur = 16;
+                f.petals.forEach(function (p, i) {
+                    var gone = p.fall && wilt > 0.35 + (i % 3) * 0.15;
+                    if (gone) {
+                        // a fallen petal drifts down on its own
+                        p.fx += p.vx / 60 + Math.sin(now * 2 + i) * 0.4;
+                        p.fy += p.vy / 60;
+                        p.vy += 0.25;
+                    }
+                    var open = bloom * (1 - wilt * 0.45);
+                    var a = p.a + Math.sin(now * 0.8 + i) * 0.04;
+                    // wilting petals sag toward the ground
+                    a = a + angDiff(a, Math.PI / 2) * wilt * 0.55;
+                    var L = head * p.l * (0.45 + open * 0.55);
+                    var Wd = head * 0.42 * (0.4 + open * 0.6) * (1 - wilt * 0.35);
+                    cx.save();
+                    cx.translate(p.fx, p.fy);
+                    cx.rotate(a + (gone ? p.spin * (p.fy / 60) : 0));
+                    var g = cx.createLinearGradient(0, 0, L, 0);
+                    g.addColorStop(0, rgba(mixc(petalCol, [60, 30, 30], 0.25), 0.9 * alpha));
+                    g.addColorStop(1, rgba(petalCol, (gone ? 0.6 : 0.85) * alpha));
+                    cx.fillStyle = g;
+                    cx.beginPath();
+                    cx.moveTo(0, 0);
+                    cx.bezierCurveTo(L * 0.3, -Wd, L * 0.85, -Wd * 0.8, L, 0);
+                    cx.bezierCurveTo(L * 0.85, Wd * 0.8, L * 0.3, Wd, 0, 0);
+                    cx.fill();
+                    cx.restore();
+                });
+                // centre
+                cx.fillStyle = rgba(mixc([92, 64, 40], DEAD, wilt), 0.9 * alpha);
+                cx.beginPath(); cx.arc(0, 0, head * 0.16, 0, 6.2832); cx.fill();
+                cx.restore();
+            }
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+        // stop drawing once the visitor has entered and the loader has faded away
+        new MutationObserver(function () {
+            if (host.classList.contains("done")) setTimeout(function () { running = false; cv.remove(); }, 1200);
+        }).observe(host, { attributes: true, attributeFilter: ["class"] });
+    })();
+
     /* ---------- pointer: cursor, lens ---------- */
     var px = 0, py = 0, cx = 0, cy = 0;
     var cursor = $("#cursor"), lens = $("#lens");
@@ -428,6 +604,11 @@
         } else if (kind === "video") {
             el = document.createElement("video");
             el.src = src; el.controls = true; el.autoplay = true; el.playsInline = true;
+        } else if (kind === "script") {
+            el = document.createElement("iframe");
+            el.src = src;
+            var msgs = card.msgs || [];
+            if (msgs.length) el.onload = function () { msgs.forEach(function (m) { el.contentWindow.postMessage(m, "*"); }); };
         } else if (kind === "image") {
             el = document.createElement("img");
             el.src = src; el.alt = card.dataset.title;
@@ -458,6 +639,7 @@
         p.addEventListener("click", function () { openWork(p.closest(".work")); });
     });
     lbClose.addEventListener("click", closeWork);
+    window.__openWork = openWork; // app.js opens game screens in the same player
     lb.addEventListener("click", function (e) { if (e.target === lb) closeWork(); });
     addEventListener("keydown", function (e) { if (e.key === "Escape") closeWork(); });
 
@@ -519,6 +701,39 @@
         window.__countEntry = function () { if (!noCount) call("hit"); };
     })();
 
+    /* ---------- 3D gallery: one model-viewer, swap models from the list ---------- */
+    (function () {
+        var mv = $("#mv"), hint = $("#hint3d"), load = $("#load3d");
+        if (!mv) return;
+        if (!fine && hint) hint.textContent = "ลากนิ้วเพื่อหมุน · ถ่างสองนิ้วเพื่อซูม";
+        $$(".m3d").forEach(function (b) {
+            b.addEventListener("click", function () {
+                if (b.classList.contains("on")) return;
+                $$(".m3d").forEach(function (x) { x.classList.toggle("on", x === b); });
+                mv.setAttribute("alt", b.dataset.alt);
+                mv.setAttribute("camera-orbit", b.dataset.orbit || "0deg 75deg auto");
+                delete load.dataset.err;
+                mv.src = b.dataset.src;
+            });
+        });
+        // models can't load from a double-clicked file (file://); say so instead of showing an empty box
+        mv.addEventListener("error", function () {
+            load.dataset.err = "1";
+            load.textContent = location.protocol === "file:"
+                ? "เปิดผ่านเซิร์ฟเวอร์หรือเว็บออนไลน์ โมเดลถึงจะขึ้น"
+                : "โหลดโมเดลไม่สำเร็จ ลองรีเฟรช";
+        });
+        if (location.protocol === "file:") load.textContent = "เปิดผ่านเซิร์ฟเวอร์หรือเว็บออนไลน์ โมเดลถึงจะขึ้น";
+        mv.addEventListener("progress", function (e) {
+            var p = e.detail.totalProgress;
+            if (location.protocol === "file:" || load.dataset.err) return;
+            load.textContent = p < 1 ? "กำลังโหลด " + Math.round(p * 100) + "%" : "";
+        });
+        mv.addEventListener("camera-change", function (e) {
+            if (e.detail && e.detail.source === "user-interaction" && hint) hint.classList.add("gone");
+        });
+    })();
+
     /* ---------- nav ---------- */
     var items = $$(".nav-i");
     function setOn(key) { items.forEach(function (b) { b.classList.toggle("on", b.dataset.go === key); }); }
@@ -529,13 +744,13 @@
     }
     items.forEach(function (b) { b.addEventListener("click", function () { go(b.dataset.go); }); });
 
-    var secs = ["home", "monologue", "about", "skills", "works", "scripts", "credits", "contact"].map(function (k) { return [k, document.getElementById(k)]; });
+    var secs = ["home", "monologue", "about", "skills", "works", "models", "scripts", "credits", "contact"].map(function (k) { return [k, document.getElementById(k)]; });
     function spy() {
         var cur = "home", line = innerHeight * 0.45;
         secs.forEach(function (s) { if (s[1] && s[1].getBoundingClientRect().top < line) cur = s[0]; });
         if (innerHeight + scrollY >= document.documentElement.scrollHeight - 8) cur = "contact";
         setOn(cur);
-        var names = { home: "OPENING", monologue: "MONOLOGUE", about: "SCENE 01", skills: "SCENE 02", works: "SCENE 03", scripts: "SCENE 04", credits: "CREDITS", contact: "FINAL SCENE" };
+        var names = { home: "OPENING", monologue: "MONOLOGUE", about: "SCENE 01", skills: "SCENE 02", works: "SCENE 03", models: "SCENE 04", scripts: "SCENE 05", credits: "CREDITS", contact: "FINAL SCENE" };
         if (sceneEl) sceneEl.textContent = names[cur] || "";
     }
     addEventListener("scroll", onScroll, { passive: true });

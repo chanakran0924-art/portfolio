@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Bodoni+Moda:ital,wght@1,700;1,900&family=IBM+Plex+Mono:wght@300;400&family=Trirong:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </head>
 <body data-view="profile">
     <div class="loader" id="loader" aria-hidden="true">
@@ -39,6 +40,7 @@
         <button type="button" class="nav-i" data-go="about">ตัวตน</button>
         <button type="button" class="nav-i" data-go="skills">เครื่องมือ</button>
         <button type="button" class="nav-i" data-go="works">ผลงาน</button>
+        <button type="button" class="nav-i" data-go="models">3D</button>
         <button type="button" class="nav-i" data-go="scripts">เบื้องหลัง</button>
         <button type="button" class="nav-i" data-go="contact">ติดต่อ</button>
     </nav>
@@ -242,22 +244,36 @@
             </div>
         </section>
 
+        <section class="sec" id="models">
+            <p class="tag">แบบจำลอง 3 มิติ</p>
+            <p class="bts-lead">ของในเกมที่ผมปั้นเองใน Blender ลองหมุนดูทุกมุมได้</p>
+            <div class="gallery3d">
+                <div class="stage3d">
+                    <model-viewer id="mv" src="models/sign.glb" camera-orbit="180deg 80deg auto" alt="ป้ายเมืองสนธยา โมเดล 3 มิติ"
+                        camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="14deg"
+                        interaction-prompt="none" shadow-intensity="1" shadow-softness="0.9" exposure="1.05"
+                        environment-image="neutral" loading="lazy" reveal="auto"></model-viewer>
+                    <p class="hint3d" id="hint3d">ลากเพื่อหมุน · เลื่อนลูกกลิ้งเพื่อซูม</p>
+                    <p class="load3d" id="load3d" aria-live="polite"></p>
+                </div>
+                <div class="list3d" role="tablist" aria-label="เลือกโมเดล">
+                    <button type="button" class="m3d on" data-src="models/sign.glb" data-orbit="180deg 80deg auto" data-alt="ป้ายเมืองสนธยา โมเดล 3 มิติ"><span>01</span><strong>ป้ายเมืองสนธยา</strong><em>ป้ายทางเข้าเมือง ตัวอักษรไม้แกะ</em></button>
+                    <button type="button" class="m3d" data-src="models/furnace.glb" data-orbit="20deg 72deg auto" data-alt="เตาหลอมแร่ โมเดล 3 มิติ"><span>02</span><strong>เตาหลอมแร่</strong><em>เตาอิฐ โครงเหล็ก ที่สูบลมหนัง</em></button>
+                    <button type="button" class="m3d" data-src="models/table.glb" data-orbit="30deg 68deg auto" data-alt="โต๊ะหิน โมเดล 3 มิติ"><span>03</span><strong>โต๊ะหิน</strong><em>แผ่นหินบนขาหินกองซ้อน</em></button>
+                    <button type="button" class="m3d" data-src="models/ingot.glb" data-orbit="30deg 62deg auto" data-alt="แท่งเหล็ก โมเดล 3 มิติ"><span>04</span><strong>แท่งเหล็ก</strong><em>ของที่ได้จากเตาหลอม</em></button>
+                    <button type="button" class="m3d" data-src="models/shotgun.glb" data-orbit="90deg 72deg auto" data-alt="ส่วนประกอบปืนลูกซองสองลำกล้อง โมเดล 3 มิติ"><span>05</span><strong>ส่วนประกอบปืน</strong><em>ลำกล้อง โครงปืน พานท้าย</em></button>
+                </div>
+            </div>
+        </section>
+
         <section class="sec" id="scripts">
             <p class="tag">เบื้องหลัง · สคริปต์ในเกม</p>
             <p class="bts-lead">นอกจากกล้อง ผมเขียนระบบให้เซิร์ฟเวอร์เกม RED M นี่คือบางส่วนที่หยิบมาให้ลองเล่น</p>
             <div class="featured" id="featured"></div>
             <button type="button" class="see-all" id="see-all" aria-expanded="false" aria-controls="all-scripts">ดูทั้งหมด</button>
-            <div class="shell" id="all-scripts">
-                <aside class="rail">
-                    <input id="find" type="search" placeholder="ค้นชื่อสคริปต์" autocomplete="off">
-                    <nav id="list" aria-label="รายชื่อสคริปต์"></nav>
-                </aside>
-                <section class="stage" aria-live="polite">
-                    <div id="detail" class="detail"></div>
-                    <div id="frame" class="frame">
-                        <iframe id="view" title="พรีวิวสคริปต์"></iframe>
-                    </div>
-                </section>
+            <div class="index" id="all-scripts" hidden>
+                <input id="find" type="search" placeholder="ค้นชื่อสคริปต์" autocomplete="off">
+                <div id="list" class="index-groups" aria-label="รายชื่อสคริปต์"></div>
             </div>
         </section>
 

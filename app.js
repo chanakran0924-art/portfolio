@@ -1,142 +1,92 @@
-const list = document.getElementById("list");
-const find = document.getElementById("find");
-const detail = document.getElementById("detail");
-const frame = document.getElementById("frame");
-const view = document.getElementById("view");
-const lead = document.getElementById("lead");
-const pageTitle = document.getElementById("page-title");
-const areas = document.getElementById("areas");
+// Behind the scenes: game UI screens from catalog.js.
+// Six highlights as screenshot cards, plus a searchable index of everything.
+// Clicking any of them opens the live screen full-screen in the player from fx.js.
 
 const items = window.CATALOG.flatMap((group) => group.items);
-const blurbs = {
-    "ช่าง": "เตาหลอม ทั่ง โต๊ะคราฟ กองไฟ และมินิเกมทำงาน",
-    "ทำมาหากิน": "ตกปลา ปลูกผัก เลี้ยงหมู วัว และแพะ",
-    "เมือง": "ร้าน ธนาคาร จดหมาย เติมเงิน เสื้อผ้า และประกาศ",
-    "คน กฎ และสกิล": "ตำรวจ หมอ สกิล กฎ คู่มือ และสถานะในเกม",
-    "ระบบหลังบ้าน": "เมนูแอดมินและหน้าตั้งค่าผู้เล่น"
-};
+const FEATURED = ["b_skills", "b_tamin", "b_wound", "b_lockpick", "b_gacha", "b_handcraft"];
+const thumb = (item) => "screens/_thumbs/" + item.id + ".jpg";
 
-function show(item) {
-    document.querySelectorAll(".pick, .feat").forEach((button) => {
-        button.classList.toggle("on", button.dataset.id === item.id);
+function openScript(item) {
+    if (!item.preview || !window.__openWork) return;
+    window.__openWork({
+        dataset: { kind: "script", src: item.preview, title: item.name },
+        msgs: item.messages || (item.open ? [item.open] : [])
     });
-    detail.innerHTML = "";
-    const title = document.createElement("h2");
-    title.textContent = item.name;
-    const id = document.createElement("p");
-    id.className = "script-id";
-    id.textContent = item.folder ? item.folder : item.id;
-    const how = document.createElement("p");
-    how.textContent = item.how;
-    detail.append(title, id, how);
-    if (!item.preview) {
-        frame.hidden = true;
-        view.removeAttribute("src");
-        const note = document.createElement("p");
-        note.className = "note";
-        note.textContent = "ไม่มีหน้าจอให้เปิดในเบราว์เซอร์";
-        detail.append(note);
-        return;
-    }
-    frame.hidden = false;
-    const messages = item.messages || (item.open ? [item.open] : []);
-    view.onload = messages.length
-        ? () => messages.forEach((message) => view.contentWindow.postMessage(message, "*"))
-        : null;
-    view.src = item.preview;
 }
 
+function card(item, className, number) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.dataset.id = item.id;
+    const pic = document.createElement("span");
+    pic.className = "shot";
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.alt = "";
+    img.src = thumb(item);
+    pic.append(img);
+    const meta = document.createElement("span");
+    meta.className = "feat-n";
+    meta.textContent = number;
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+    button.append(pic, meta, name);
+    if (className === "feat") {
+        const how = document.createElement("span");
+        how.className = "feat-how";
+        how.textContent = item.how;
+        button.append(how);
+    }
+    button.addEventListener("click", () => openScript(item));
+    return button;
+}
+
+const featured = document.getElementById("featured");
+if (featured) {
+    FEATURED.map((id) => items.find((item) => item.id === id)).filter(Boolean).forEach((item, i) => {
+        featured.append(card(item, "feat", "SCRIPT " + String(i + 1).padStart(2, "0")));
+    });
+}
+
+const list = document.getElementById("list");
+const find = document.getElementById("find");
 function render(query) {
     const q = query.trim().toLowerCase();
     list.innerHTML = "";
     window.CATALOG.forEach((group) => {
-        const visible = group.items.filter((item) => {
-            const blob = (item.name + " " + item.id + " " + (item.folder || "")).toLowerCase();
-            return blob.includes(q);
-        });
+        const visible = group.items.filter((item) => (item.name + " " + item.id + " " + (item.folder || "")).toLowerCase().includes(q));
         if (!visible.length) return;
-        const heading = document.createElement("h2");
+        const block = document.createElement("section");
+        block.className = "index-group";
+        const heading = document.createElement("h3");
         heading.textContent = group.group;
-        list.append(heading);
-        visible.forEach((item) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "pick";
-            button.dataset.id = item.id;
-            button.textContent = item.name;
-            if (item.preview) button.dataset.live = "1";
-            button.addEventListener("click", () => show(item));
-            list.append(button);
-        });
+        const grid = document.createElement("div");
+        grid.className = "index-grid";
+        visible.forEach((item) => grid.append(card(item, "pick", item.id)));
+        block.append(heading, grid);
+        list.append(block);
     });
 }
-
-function openSection(name, groupName) {
-    if (name !== "scripts") return;
-    const section = document.getElementById("scripts");
-    if (section) section.scrollIntoView({ block: "start" });
-    const group = groupName ? window.CATALOG.find((entry) => entry.group === groupName) : null;
-    if (group && group.items[0]) show(group.items[0]);
-    if (group) {
-        const heading = [...list.querySelectorAll("h2")].find((node) => node.textContent === group.group);
-        if (heading) heading.scrollIntoView({ block: "nearest" });
-    }
-}
-window.openSection = openSection;
-
-if (areas) {
-    window.CATALOG.forEach((group) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "area";
-        const name = document.createElement("strong");
-        name.textContent = group.group;
-        const count = document.createElement("span");
-        count.textContent = group.items.length + " เมนู";
-        const blurb = document.createElement("p");
-        blurb.textContent = blurbs[group.group] || "";
-        button.append(name, count, blurb);
-        button.addEventListener("click", () => openSection("scripts", group.group));
-        areas.append(button);
-    });
+if (list && find) {
+    render("");
+    find.addEventListener("input", () => render(find.value));
 }
 
-find.addEventListener("input", () => render(find.value));
-render("");
-
-// a few highlights up front; the full list stays behind "see all"
-const FEATURED = ["b_forge", "b_handcraft", "b_fish", "b_skills", "b_gacha", "b_police"];
-const featured = document.getElementById("featured");
 const seeAll = document.getElementById("see-all");
-const allScripts = document.getElementById("all-scripts");
-if (featured) {
-    FEATURED.map((id) => items.find((item) => item.id === id)).filter(Boolean).forEach((item, i) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "feat";
-        button.dataset.id = item.id;
-        const num = document.createElement("span");
-        num.className = "feat-n";
-        num.textContent = String(i + 1).padStart(2, "0");
-        const name = document.createElement("strong");
-        name.textContent = item.name;
-        const how = document.createElement("span");
-        how.className = "feat-how";
-        how.textContent = item.how;
-        button.append(num, name, how);
-        button.addEventListener("click", () => show(item));
-        featured.append(button);
-    });
-}
-if (seeAll && allScripts) {
-    seeAll.textContent = "ดูทั้งหมด " + items.length + " ชิ้น";
-    allScripts.classList.add("collapsed");
+const index = document.getElementById("all-scripts");
+if (seeAll && index) {
+    const closedLabel = "ดูทั้งหมด " + items.length + " ชิ้น";
+    seeAll.textContent = closedLabel;
     seeAll.addEventListener("click", () => {
-        const open = allScripts.classList.toggle("collapsed") === false;
-        seeAll.setAttribute("aria-expanded", open ? "true" : "false");
-        seeAll.textContent = open ? "ย่อรายการ" : "ดูทั้งหมด " + items.length + " ชิ้น";
+        index.hidden = !index.hidden;
+        seeAll.setAttribute("aria-expanded", index.hidden ? "false" : "true");
+        seeAll.textContent = index.hidden ? closedLabel : "ย่อรายการ";
     });
 }
-show(items.find((item) => item.id === "b_handcraft") || items[0]);
-pageTitle.textContent = "ชนกานต์ วรชาติรุ่งโรจน์";
-lead.textContent = "ผู้เขียนสคริปต์ RedM ของเซิร์ฟเวอร์สนธยา";
+
+// kept for the nav: scroll to the section
+window.openSection = function (name) {
+    const section = document.getElementById(name === "scripts" ? "scripts" : "home");
+    if (section) section.scrollIntoView({ block: "start" });
+};
